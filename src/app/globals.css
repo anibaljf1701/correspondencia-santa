@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #efe1c8;
+  color: #241811;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.font-serif-festive {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+/* Fondo con textura sutil de papel de carta antiguo (sin imágenes externas) */
+.aged-paper-bg {
+  background-color: #efe1c8;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 240, 0.65) 0%, transparent 65%),
+    radial-gradient(ellipse at 50% 100%, rgba(164, 125, 75, 0.18) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      #f4e8d2 0%,
+      #efe0c5 48%,
+      #e6d2b0 100%
+    );
+}
+
+/* Borde postal en rojo oscuro, verde pino y dorado */
+.postal-stripe-border {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #6e1318 0px,
+    #6e1318 12px,
+    #f7eedc 12px,
+    #f7eedc 20px,
+    #143d2b 20px,
+    #143d2b 32px,
+    #f7eedc 32px,
+    #f7eedc 38px,
+    #b8862d 38px,
+    #b8862d 44px,
+    #f7eedc 44px,
+    #f7eedc 50px
+  );
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 18px), 110vh, 0);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: -10vh;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 250, 240, 0.65) 70%,
+    transparent 100%
+  );
+  box-shadow: 0 0 4px rgba(120, 84, 34, 0.25);
+  will-change: transform;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    display: none;
+  }
+}
