@@ -1,8 +1,9 @@
 "use client";
 
-import { CSSProperties, FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 
 const MAX_CARTA_LENGTH = 500;
+const ANIMACION_DURACION_MS = 3400;
 
 interface CartaRegistro {
   id: string;
@@ -13,43 +14,7 @@ interface CartaRegistro {
   creadaEn: string;
 }
 
-interface CopoNieve {
-  left: string;
-  size: number;
-  duration: string;
-  delay: string;
-  opacity: number;
-  drift: string;
-  desktopOnly?: boolean;
-}
-
-const COPOS_NIEVE: CopoNieve[] = [
-  { left: "4%", size: 10, duration: "12s", delay: "-2s", opacity: 0.85, drift: "18px" },
-  { left: "11%", size: 8, duration: "15s", delay: "-7s", opacity: 0.7, drift: "-14px", desktopOnly: true },
-  { left: "18%", size: 13, duration: "10s", delay: "-4s", opacity: 0.9, drift: "22px" },
-  { left: "26%", size: 9, duration: "14s", delay: "-10s", opacity: 0.75, drift: "-18px", desktopOnly: true },
-  { left: "34%", size: 11, duration: "11s", delay: "-1s", opacity: 0.8, drift: "16px" },
-  { left: "42%", size: 8, duration: "16s", delay: "-6s", opacity: 0.65, drift: "-12px", desktopOnly: true },
-  { left: "49%", size: 14, duration: "13s", delay: "-9s", opacity: 0.85, drift: "24px" },
-  { left: "56%", size: 9, duration: "12s", delay: "-3s", opacity: 0.75, drift: "-16px", desktopOnly: true },
-  { left: "63%", size: 12, duration: "14s", delay: "-8s", opacity: 0.85, drift: "15px" },
-  { left: "70%", size: 8, duration: "17s", delay: "-5s", opacity: 0.7, drift: "-14px", desktopOnly: true },
-  { left: "77%", size: 13, duration: "11s", delay: "-11s", opacity: 0.9, drift: "20px" },
-  { left: "83%", size: 9, duration: "15s", delay: "-4s", opacity: 0.75, drift: "-20px", desktopOnly: true },
-  { left: "89%", size: 11, duration: "12s", delay: "-7s", opacity: 0.85, drift: "14px" },
-  { left: "94%", size: 8, duration: "14s", delay: "-2s", opacity: 0.7, drift: "-15px", desktopOnly: true },
-  { left: "97%", size: 12, duration: "13s", delay: "-9s", opacity: 0.85, drift: "12px" },
-  { left: "7%", size: 10, duration: "16s", delay: "-12s", opacity: 0.7, drift: "16px", desktopOnly: true },
-];
-
-const SUGERENCIAS_RAPIDAS = [
-  "Este año me esforcé mucho y deseo alegría y salud para toda mi familia.",
-  "¡Hola Santa! Mándale un abrazo a Rodolfo y a todos los elfos del taller.",
-  "Mi deseo navideño es compartir momentos inolvidables con las personas que quiero.",
-  "Me gustaría recibir una sorpresa especial bajo el árbol esta Nochebuena.",
-];
-
-type TabActiva = "postal" | "recientes";
+type PasoFlujo = "escribir" | "animacion" | "respuesta";
 
 function formatearFecha(iso: string): string {
   try {
@@ -64,45 +29,17 @@ function formatearFecha(iso: string): string {
   }
 }
 
+function esperar(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export default function HomePage() {
   const [nombre, setNombre] = useState("");
   const [ciudad, setCiudad] = useState("");
   const [carta, setCarta] = useState("");
-  const [tabActiva, setTabActiva] = useState<TabActiva>("postal");
-  const [enviando, setEnviando] = useState(false);
-  const [cargandoRecientes, setCargandoRecientes] = useState(true);
+  const [paso, setPaso] = useState<PasoFlujo>("escribir");
   const [error, setError] = useState<string | null>(null);
   const [postalActual, setPostalActual] = useState<CartaRegistro | null>(null);
-  const [cartasRecientes, setCartasRecientes] = useState<CartaRegistro[]>([]);
-
-  async function cargarCartasRecientes() {
-    try {
-      const res = await fetch("/api/carta", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as { cartas?: CartaRegistro[] };
-      if (Array.isArray(data.cartas)) {
-        setCartasRecientes(data.cartas);
-      }
-    } catch {
-      // Silencioso en carga inicial para no bloquear la escritura
-    } finally {
-      setCargandoRecientes(false);
-    }
-  }
-
-  useEffect(() => {
-    void cargarCartasRecientes();
-  }, []);
-
-  function aplicarSugerencia(texto: string) {
-    setError(null);
-    setCarta((prev) => {
-      const base = prev.trim();
-      if (!base) return texto;
-      const combinado = `${base} ${texto}`;
-      return combinado.slice(0, MAX_CARTA_LENGTH);
-    });
-  }
 
   async function manejarEnvio(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -124,19 +61,21 @@ export default function HomePage() {
       return;
     }
 
-    setEnviando(true);
-    setTabActiva("postal");
+    setPaso("animacion");
 
     try {
-      const res = await fetch("/api/carta", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre: nombreLimpio,
-          ciudad: ciudadLimpia,
-          carta: cartaLimpia,
+      const [res] = await Promise.all([
+        fetch("/api/carta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nombre: nombreLimpio,
+            ciudad: ciudadLimpia,
+            carta: cartaLimpia,
+          }),
         }),
-      });
+        esperar(ANIMACION_DURACION_MS),
+      ]);
 
       const data = (await res.json()) as {
         carta?: CartaRegistro;
@@ -147,439 +86,363 @@ export default function HomePage() {
         setError(
           data.error ?? "No pudimos entregar tu carta al Polo Norte. Intenta de nuevo."
         );
+        setPaso("escribir");
         return;
       }
 
       setPostalActual(data.carta);
-      setCartasRecientes((prev) => [data.carta!, ...prev]);
       setCarta("");
+      setPaso("respuesta");
     } catch {
       setError(
         "Ocurrió un problema de conexión con el Polo Norte. Por favor intenta nuevamente."
       );
-    } finally {
-      setEnviando(false);
+      setPaso("escribir");
     }
+  }
+
+  function volverAEscribir() {
+    setError(null);
+    setPostalActual(null);
+    setPaso("escribir");
   }
 
   const caracteresRestantes = MAX_CARTA_LENGTH - carta.length;
 
   return (
-    <div className="winter-sky-bg relative min-h-screen overflow-x-hidden text-[#1e2e38]">
-      {/* Capa de nieve sutil en el fondo (acelerada por GPU, sin bloquear lectura) */}
+    <div className="relative min-h-screen overflow-x-hidden text-[#3d2718]">
+      {/* Fondo animado continuo tipo GIF */}
       <div
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        {COPOS_NIEVE.map((copo, idx) => {
-          const style: CSSProperties = {
-            left: copo.left,
-            width: `${copo.size}px`,
-            height: `${copo.size}px`,
-            opacity: copo.opacity,
-            animationDuration: copo.duration,
-            animationDelay: copo.delay,
-            ["--snow-drift" as string]: copo.drift,
-          };
-          return (
-            <span
-              key={idx}
-              style={style}
-              className={`snowflake ${copo.desktopOnly ? "hidden sm:block" : ""}`}
-            />
-          );
-        })}
-      </div>
-
-      {/* Franja superior decorativa */}
-      <div
-        className="postal-stripe-border relative z-10 h-2.5 w-full"
+        className="winter-bg-layer pointer-events-none fixed inset-0 z-0"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
         {/* Encabezado */}
-        <header className="mb-8 text-center lg:mb-10">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#87acc5]/60 bg-[#2f4653]/85 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#f8fbfd] shadow-xs">
-            <span className="text-[#87acc5]" aria-hidden="true">
+        <header className="mb-8 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#f5efe6]/45 bg-[#785034]/85 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#fdfaf5] shadow-xs">
+            <span className="text-[#c1d2cf]" aria-hidden="true">
               ❄
             </span>
             Oficina Postal del Polo Norte
-            <span className="text-[#87acc5]" aria-hidden="true">
+            <span className="text-[#c1d2cf]" aria-hidden="true">
               ❄
             </span>
           </div>
-          <h1 className="font-serif-festive text-3xl font-bold tracking-tight text-[#f8fbfd] drop-shadow-xs sm:text-4xl lg:text-5xl">
+          <h1 className="font-serif-festive text-3xl font-bold tracking-tight text-[#fdfaf5] drop-shadow-sm sm:text-4xl lg:text-5xl">
             La Correspondencia de Santa
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-base text-[#e6eef5] sm:text-lg">
-            Escribe tu carta navideña bajo el cielo invernal del Polo Norte,
-            envíala en el próximo trineo y recibe una postal firmada por Santa
-            Claus.
+          <p className="mx-auto mt-3 max-w-xl text-base font-medium text-[#f5efe6] sm:text-lg">
+            Escribe tu carta para Santa y envíala en el próximo trineo rumbo al
+            Polo Norte.
           </p>
         </header>
 
-        {/* Diseño en dos paneles */}
-        <main className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          {/* Panel izquierdo: Formulario */}
-          <section
-            aria-labelledby="titulo-formulario"
-            className="rounded-2xl border border-[#b6c5d4] bg-[#f8fbfd] p-6 shadow-lg sm:p-8 lg:col-span-6"
-          >
-            <div className="mb-6 flex items-center justify-between border-b border-[#b6c5d4]/70 pb-4">
-              <div>
-                <h2
-                  id="titulo-formulario"
-                  className="font-serif-festive text-2xl font-bold text-[#2f4653]"
+        {/* PASO 1: Recuadro centrado transparente con campos visibles */}
+        {paso === "escribir" && (
+          <main className="mx-auto w-full max-w-2xl">
+            <section
+              aria-labelledby="titulo-formulario"
+              className="rounded-2xl border border-[#f5efe6]/45 bg-[#3d2718]/20 p-6 shadow-xl backdrop-blur-xs sm:p-8"
+            >
+              <div className="mb-6 flex items-center justify-between border-b border-[#f5efe6]/30 pb-4">
+                <div>
+                  <h2
+                    id="titulo-formulario"
+                    className="font-serif-festive text-2xl font-bold text-[#fdfaf5]"
+                  >
+                    Escribe tu carta
+                  </h2>
+                  <p className="mt-1 text-sm text-[#f3e7d5]">
+                    Completa los tres campos para enviarla al Polo Norte.
+                  </p>
+                </div>
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#f5efe6]/45 bg-[#785034]/70 text-xl"
+                  aria-hidden="true"
                 >
-                  Escribe tu carta
-                </h2>
-                <p className="mt-1 text-sm text-[#435b69]">
-                  Completa los tres campos para enviarla en el próximo trineo.
-                </p>
+                  ✉️
+                </span>
               </div>
-              <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#87acc5] bg-[#e6eef5] text-xl"
-                aria-hidden="true"
-              >
-                ✉️
-              </span>
-            </div>
 
-            <form onSubmit={manejarEnvio} className="space-y-5" noValidate>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="nombre"
-                    className="mb-1.5 block text-sm font-semibold text-[#1e2e38]"
-                  >
-                    Tu nombre
-                  </label>
-                  <input
-                    id="nombre"
-                    name="nombre"
-                    type="text"
-                    required
-                    maxLength={80}
-                    value={nombre}
-                    onChange={(e) => {
-                      setNombre(e.target.value);
-                      if (error) setError(null);
-                    }}
-                    placeholder="Ej. Sofía"
-                    disabled={enviando}
-                    className="w-full rounded-xl border border-[#b6c5d4] bg-white px-4 py-2.5 text-base text-[#1e2e38] placeholder:text-[#6a8190] focus:border-[#2f4653] focus:outline-none focus:ring-2 focus:ring-[#6a93b2]/35 disabled:bg-[#e8eff5]"
-                  />
+              <form onSubmit={manejarEnvio} className="space-y-5" noValidate>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="nombre"
+                      className="mb-1.5 block text-sm font-bold text-[#fdfaf5]"
+                    >
+                      Tu nombre
+                    </label>
+                    <input
+                      id="nombre"
+                      name="nombre"
+                      type="text"
+                      required
+                      maxLength={80}
+                      value={nombre}
+                      onChange={(e) => {
+                        setNombre(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="Ej. Sofía"
+                      className="w-full rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="ciudad"
+                      className="mb-1.5 block text-sm font-bold text-[#fdfaf5]"
+                    >
+                      Tu ciudad
+                    </label>
+                    <input
+                      id="ciudad"
+                      name="ciudad"
+                      type="text"
+                      required
+                      maxLength={80}
+                      value={ciudad}
+                      onChange={(e) => {
+                        setCiudad(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="Ej. Santiago"
+                      className="w-full rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="ciudad"
-                    className="mb-1.5 block text-sm font-semibold text-[#1e2e38]"
-                  >
-                    Tu ciudad
-                  </label>
-                  <input
-                    id="ciudad"
-                    name="ciudad"
-                    type="text"
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label
+                      htmlFor="carta"
+                      className="block text-sm font-bold text-[#fdfaf5]"
+                    >
+                      Tu carta para Santa
+                    </label>
+                    <span
+                      className={`text-xs font-bold ${
+                        caracteresRestantes < 40
+                          ? "text-[#ffd8d8]"
+                          : "text-[#f3e7d5]"
+                      }`}
+                    >
+                      {carta.length} / {MAX_CARTA_LENGTH}
+                    </span>
+                  </div>
+                  <textarea
+                    id="carta"
+                    name="carta"
+                    rows={6}
                     required
-                    maxLength={80}
-                    value={ciudad}
+                    maxLength={MAX_CARTA_LENGTH}
+                    value={carta}
                     onChange={(e) => {
-                      setCiudad(e.target.value);
+                      setCarta(e.target.value);
                       if (error) setError(null);
                     }}
-                    placeholder="Ej. Santiago"
-                    disabled={enviando}
-                    className="w-full rounded-xl border border-[#b6c5d4] bg-white px-4 py-2.5 text-base text-[#1e2e38] placeholder:text-[#6a8190] focus:border-[#2f4653] focus:outline-none focus:ring-2 focus:ring-[#6a93b2]/35 disabled:bg-[#e8eff5]"
+                    placeholder="Querido Santa, este año quiero contarte..."
+                    className="w-full resize-y rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-3 text-base leading-relaxed text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
                   />
                 </div>
-              </div>
 
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label
-                    htmlFor="carta"
-                    className="block text-sm font-semibold text-[#1e2e38]"
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-[#88000f] bg-[#fbf6ee] px-4 py-3 text-sm font-semibold text-[#88000f]"
                   >
-                    Tu carta para Santa
-                  </label>
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5efe6]/40 bg-[#88000f] px-6 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#f5efe6]/40"
+                >
+                  <span aria-hidden="true">🛷</span>
+                  <span>Enviar carta al Polo Norte</span>
+                </button>
+              </form>
+            </section>
+          </main>
+        )}
+
+        {/* PASO 2: Animación de Santa en trineo con 2 renos arrojando cartas */}
+        {paso === "animacion" && (
+          <main className="relative mx-auto flex min-h-[340px] w-full flex-col items-center justify-center">
+            <div className="pointer-events-none fixed inset-x-0 top-1/2 z-30 -translate-y-1/2 overflow-hidden py-24">
+              <div className="santa-sleigh-track relative inline-flex items-end">
+                {/* Cartas arrojadas desde el trineo */}
+                <div className="relative mr-2 h-24 w-20" aria-hidden="true">
                   <span
-                    className={`text-xs font-semibold ${
-                      caracteresRestantes < 40
-                        ? "text-[#2f4653]"
-                        : "text-[#4c6675]"
-                    }`}
+                    className="dropped-letter absolute right-1 top-6 text-2xl"
+                    style={{ animationDelay: "0s" }}
                   >
-                    {carta.length} / {MAX_CARTA_LENGTH}
+                    ✉️
+                  </span>
+                  <span
+                    className="dropped-letter absolute right-6 top-10 text-xl"
+                    style={{ animationDelay: "0.45s" }}
+                  >
+                    💌
+                  </span>
+                  <span
+                    className="dropped-letter absolute right-3 top-14 text-2xl"
+                    style={{ animationDelay: "0.9s" }}
+                  >
+                    ✉️
                   </span>
                 </div>
-                <textarea
-                  id="carta"
-                  name="carta"
-                  rows={5}
-                  required
-                  maxLength={MAX_CARTA_LENGTH}
-                  value={carta}
-                  onChange={(e) => {
-                    setCarta(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  placeholder="Querido Santa, este año quiero contarte..."
-                  disabled={enviando}
-                  className="w-full resize-y rounded-xl border border-[#b6c5d4] bg-white px-4 py-3 text-base leading-relaxed text-[#1e2e38] placeholder:text-[#6a8190] focus:border-[#2f4653] focus:outline-none focus:ring-2 focus:ring-[#6a93b2]/35 disabled:bg-[#e8eff5]"
-                />
-              </div>
 
-              {/* Chips de sugerencias rápidas */}
-              <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#2f4653]">
-                  Sugerencias rápidas
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {SUGERENCIAS_RAPIDAS.map((sugerencia, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={enviando}
-                      onClick={() => aplicarSugerencia(sugerencia)}
-                      className="rounded-full border border-[#87acc5] bg-[#e6eef5] px-3 py-1.5 text-left text-xs font-medium text-[#1e2e38] transition hover:border-[#6a93b2] hover:bg-[#d5e3ef] focus:outline-none focus:ring-2 focus:ring-[#6a93b2]/45 disabled:opacity-50"
-                    >
-                      + {sugerencia}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-[#6a93b2] bg-[#e3edf5] px-4 py-3 text-sm font-semibold text-[#1e2e38]"
+                {/* SVG: Trineo de Santa + 2 renos */}
+                <svg
+                  width="320"
+                  height="110"
+                  viewBox="0 0 320 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-label="Santa Claus volando en su trineo con dos renos"
+                  className="drop-shadow-lg"
                 >
-                  {error}
-                </div>
-              )}
+                  {/* Patines del trineo */}
+                  <path
+                    d="M18 86 H112 C122 86 126 78 122 72"
+                    stroke="#f3e4c8"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <path d="M35 86 V74 M90 86 V74" stroke="#f3e4c8" strokeWidth="3.5" />
 
-              <button
-                type="submit"
-                disabled={enviando}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#6a93b2]/50 bg-[#2f4653] px-6 py-3.5 text-base font-bold text-[#f8fbfd] shadow-sm transition hover:bg-[#233640] focus:outline-none focus:ring-4 focus:ring-[#87acc5]/50 disabled:cursor-not-allowed disabled:bg-[#2f4653]/75"
-              >
-                {enviando ? (
-                  <>
-                    <span
-                      className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#f8fbfd] border-t-transparent"
-                      aria-hidden="true"
-                    />
-                    <span>Los elfos están entregando tu carta...</span>
-                  </>
-                ) : (
-                  <>
-                    <span aria-hidden="true">🛷</span>
-                    <span>Enviar carta al Polo Norte</span>
-                  </>
-                )}
-              </button>
-            </form>
-          </section>
+                  {/* Cuerpo del trineo */}
+                  <path
+                    d="M20 52 C20 72 34 76 55 76 H98 C108 76 114 66 112 52 H84 L76 60 H42 L32 48 Z"
+                    fill="#88000f"
+                    stroke="#f3e4c8"
+                    strokeWidth="2"
+                  />
 
-          {/* Panel derecho: Buzón postal navideño */}
-          <section
-            aria-labelledby="titulo-buzon"
-            className="rounded-2xl border border-[#b6c5d4] bg-[#f8fbfd] p-6 shadow-lg sm:p-8 lg:col-span-6"
-          >
-            <div className="mb-5 flex flex-col gap-4 border-b border-[#b6c5d4]/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2
-                  id="titulo-buzon"
-                  className="font-serif-festive text-2xl font-bold text-[#2f4653]"
-                >
-                  Buzón Postal Navideño
-                </h2>
-                <p className="mt-1 text-sm text-[#435b69]">
-                  Revisa tu postal o lee las cartas enviadas recientemente.
-                </p>
-              </div>
+                  {/* Saco de cartas */}
+                  <ellipse cx="44" cy="48" rx="14" ry="12" fill="#785034" />
 
-              {/* Pestañas */}
-              <div
-                role="tablist"
-                aria-label="Opciones del buzón"
-                className="inline-flex rounded-xl border border-[#b6c5d4] bg-[#e6eef5] p-1"
-              >
-                <button
-                  role="tab"
-                  type="button"
-                  aria-selected={tabActiva === "postal"}
-                  onClick={() => setTabActiva("postal")}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                    tabActiva === "postal"
-                      ? "bg-[#2f4653] text-[#f8fbfd] shadow-xs"
-                      : "text-[#2f4653] hover:text-[#16232b]"
-                  }`}
-                >
-                  Postal de Santa
-                </button>
-                <button
-                  role="tab"
-                  type="button"
-                  aria-selected={tabActiva === "recientes"}
-                  onClick={() => setTabActiva("recientes")}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                    tabActiva === "recientes"
-                      ? "bg-[#2f4653] text-[#f8fbfd] shadow-xs"
-                      : "text-[#2f4653] hover:text-[#16232b]"
-                  }`}
-                >
-                  Cartas recientes ({cartasRecientes.length})
-                </button>
+                  {/* Santa Claus */}
+                  <circle cx="72" cy="44" r="11" fill="#88000f" />
+                  {/* Cabeza y barba */}
+                  <circle cx="72" cy="30" r="7.5" fill="#fde2c8" />
+                  <path d="M65 32 Q72 42 79 32 Z" fill="#ffffff" />
+                  {/* Gorro */}
+                  <path d="M64 27 L72 15 L80 27 Z" fill="#88000f" />
+                  <circle cx="72" cy="14" r="3" fill="#ffffff" />
+
+                  {/* Riendas */}
+                  <path
+                    d="M84 48 Q135 56 178 52 M84 48 Q175 62 248 52"
+                    stroke="#f3e4c8"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 2"
+                  />
+
+                  {/* Reno 1 (trasero) */}
+                  <g transform="translate(155, 36)">
+                    <ellipse cx="24" cy="24" rx="16" ry="9" fill="#785034" />
+                    <path d="M12 30 L8 46 M18 31 L16 46 M30 31 L34 46 M36 30 L42 46" stroke="#5c3b24" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M34 20 L42 10 L48 12 L44 22 Z" fill="#785034" />
+                    <path d="M40 10 L38 2 M40 6 L44 3 M44 10 L48 2" stroke="#f3e4c8" strokeWidth="2" strokeLinecap="round" />
+                    <circle cx="48" cy="12" r="2.2" fill="#3d2718" />
+                  </g>
+
+                  {/* Reno 2 (delantero - Rodolfo) */}
+                  <g transform="translate(226, 32)">
+                    <ellipse cx="24" cy="24" rx="16" ry="9" fill="#785034" />
+                    <path d="M12 30 L8 46 M18 31 L16 46 M30 31 L34 46 M36 30 L42 46" stroke="#5c3b24" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M34 20 L42 10 L48 12 L44 22 Z" fill="#785034" />
+                    <path d="M40 10 L38 2 M40 6 L44 3 M44 10 L48 2" stroke="#f3e4c8" strokeWidth="2" strokeLinecap="round" />
+                    {/* Nariz roja de Rodolfo */}
+                    <circle cx="49" cy="12" r="3" fill="#88000f" />
+                  </g>
+                </svg>
               </div>
             </div>
 
-            {/* Contenido de pestaña: Postal de Santa */}
-            {tabActiva === "postal" && (
-              <div>
-                {enviando ? (
-                  <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-[#6a93b2] bg-[#edf3f8] p-8 text-center">
-                    <div className="mb-4 text-4xl animate-bounce" aria-hidden="true">
-                      🧝‍♂️📬
-                    </div>
-                    <p className="font-serif-festive text-xl font-bold text-[#2f4653]">
-                      Los elfos están entregando tu carta...
+            <div className="rounded-2xl border border-[#f5efe6]/40 bg-[#3d2718]/30 px-6 py-4 text-center backdrop-blur-xs">
+              <p className="font-serif-festive text-xl font-bold text-[#fdfaf5]">
+                Los elfos están entregando tu carta...
+              </p>
+              <p className="mt-1 text-sm text-[#f3e7d5]">
+                Santa va en camino en su trineo con su respuesta.
+              </p>
+            </div>
+          </main>
+        )}
+
+        {/* PASO 3: Respuesta de Santa en formato carta antigua / papiro */}
+        {paso === "respuesta" && postalActual && (
+          <main className="mx-auto w-full max-w-2xl">
+            <article className="papyrus-card relative overflow-hidden rounded-2xl border-2 border-[#785034]/75 p-6 sm:p-10">
+              {/* Doble marco interior tipo papiro antiguo */}
+              <div
+                className="pointer-events-none absolute inset-3 rounded-xl border border-[#785034]/35"
+                aria-hidden="true"
+              />
+
+              <div className="relative z-10">
+                {/* Cabecera del papiro */}
+                <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-[#785034]/35 pb-4">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#88000f]">
+                      Correo Real • Polo Norte
                     </p>
-                    <p className="mt-2 max-w-sm text-sm text-[#435b69]">
-                      Volando sobre nubes de nieve rumbo al escritorio de Santa Claus.
-                    </p>
-                  </div>
-                ) : postalActual ? (
-                  <article className="overflow-hidden rounded-xl border border-[#87acc5] bg-white shadow-sm">
-                    <div className="postal-stripe-border h-2.5 w-full" aria-hidden="true" />
-                    <div className="p-5 sm:p-6">
-                      {/* Cabecera de postal */}
-                      <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-[#b6c5d4]/70 pb-4">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-widest text-[#496e88]">
-                            Correo Aéreo • Polo Norte
-                          </p>
-                          <p className="mt-1 text-sm text-[#354c59]">
-                            Para:{" "}
-                            <span className="font-bold text-[#1e2e38]">
-                              {postalActual.nombre}
-                            </span>{" "}
-                            ({postalActual.ciudad})
-                          </p>
-                        </div>
-
-                        {/* Sello postal */}
-                        <div className="flex h-16 w-16 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#6a93b2] bg-[#eef4f9] text-center shadow-2xs">
-                          <span className="text-lg leading-none" aria-hidden="true">
-                            ❄️
-                          </span>
-                          <span className="mt-1 text-[10px] font-bold uppercase leading-tight text-[#2f4653]">
-                            Polo
-                            <br />
-                            Norte
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Cuerpo de la respuesta */}
-                      <p className="font-serif-festive text-base leading-relaxed text-[#1e2e38] sm:text-lg">
-                        {postalActual.respuesta}
-                      </p>
-
-                      {/* Firma */}
-                      <div className="mt-6 flex items-end justify-between border-t border-[#b6c5d4]/70 pt-4">
-                        <p className="text-xs font-medium text-[#4c6675]">
-                          Matasellos: {formatearFecha(postalActual.creadaEn)}
-                        </p>
-                        <p className="font-serif-festive text-lg font-bold italic text-[#2f4653]">
-                          Con cariño, Santa Claus
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                ) : (
-                  <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-[#87acc5] bg-[#edf3f8] p-8 text-center">
-                    <span className="mb-3 text-4xl" aria-hidden="true">
-                      📮
-                    </span>
-                    <h3 className="font-serif-festive text-xl font-bold text-[#1e2e38]">
-                      Tu postal aparecerá aquí
-                    </h3>
-                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#435b69]">
-                      Completa el formulario de la izquierda y presiona{" "}
-                      <span className="font-semibold text-[#2f4653]">
-                        &ldquo;Enviar carta al Polo Norte&rdquo;
+                    <p className="mt-1 text-sm font-medium text-[#5c3e28]">
+                      Para:{" "}
+                      <span className="font-bold text-[#3d2718]">
+                        {postalActual.nombre}
                       </span>{" "}
-                      para recibir la respuesta de Santa.
+                      ({postalActual.ciudad})
                     </p>
                   </div>
-                )}
-              </div>
-            )}
 
-            {/* Contenido de pestaña: Cartas recientes */}
-            {tabActiva === "recientes" && (
-              <div className="space-y-3">
-                {cargandoRecientes ? (
-                  <p className="py-12 text-center text-sm text-[#435b69]">
-                    Revisando el buzón del Polo Norte...
-                  </p>
-                ) : cartasRecientes.length === 0 ? (
-                  <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-[#87acc5] bg-[#edf3f8] p-8 text-center">
-                    <span className="mb-2 text-3xl" aria-hidden="true">
-                      ❄️
+                  {/* Sello de lacre */}
+                  <div className="flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-[#6e000c] bg-[#88000f] text-center text-[#fdfaf5] shadow-md">
+                    <span className="text-lg leading-none" aria-hidden="true">
+                      ❄
                     </span>
-                    <p className="font-semibold text-[#1e2e38]">
-                      Aún no hay cartas en el buzón
-                    </p>
-                    <p className="mt-1 text-sm text-[#435b69]">
-                      ¡Sé la primera persona en enviarle una carta a Santa!
-                    </p>
+                    <span className="text-[8px] font-bold uppercase tracking-wider">
+                      Santa
+                    </span>
                   </div>
-                ) : (
-                  <ul className="max-h-[460px] space-y-3 overflow-y-auto pr-1">
-                    {cartasRecientes.map((item) => (
-                      <li
-                        key={item.id}
-                        className="rounded-xl border border-[#b6c5d4] bg-white p-4 transition hover:border-[#6a93b2]"
-                      >
-                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-[#2f4653]">
-                              {item.nombre}
-                            </span>
-                            <span className="rounded-full border border-[#87acc5] bg-[#e6eef5] px-2.5 py-0.5 text-xs font-semibold text-[#2f4653]">
-                              {item.ciudad}
-                            </span>
-                          </div>
-                          <span className="text-xs font-medium text-[#4c6675]">
-                            {formatearFecha(item.creadaEn)}
-                          </span>
-                        </div>
-                        <p className="text-sm leading-relaxed text-[#243640]">
-                          &ldquo;{item.carta}&rdquo;
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPostalActual(item);
-                            setTabActiva("postal");
-                          }}
-                          className="mt-2.5 text-xs font-bold text-[#2f4653] hover:text-[#496e88] hover:underline"
-                        >
-                          Ver postal de respuesta →
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                </div>
+
+                {/* Texto de la carta en papiro */}
+                <p className="font-serif-festive text-lg leading-relaxed text-[#3d2718] sm:text-xl">
+                  {postalActual.respuesta}
+                </p>
+
+                {/* Firma y matasellos */}
+                <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-[#785034]/35 pt-4">
+                  <p className="text-xs font-medium text-[#785034]">
+                    Matasellos del Polo Norte • {formatearFecha(postalActual.creadaEn)}
+                  </p>
+                  <p className="font-serif-festive text-xl font-bold italic text-[#88000f]">
+                    Con cariño, Santa Claus
+                  </p>
+                </div>
               </div>
-            )}
-          </section>
-        </main>
+            </article>
+
+            {/* Botón para volver a la primera pantalla */}
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={volverAEscribir}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#f5efe6]/45 bg-[#88000f] px-8 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#f5efe6]/40"
+              >
+                <span aria-hidden="true">✍️</span>
+                <span>Escribir otra carta</span>
+              </button>
+            </div>
+          </main>
+        )}
       </div>
     </div>
   );
