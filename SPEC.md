@@ -271,4 +271,4 @@ gcloud run deploy correspondencia-santa \
 - El título principal, el nombre Papa Noel y el subtítulo principal usan color blanco para conservar contraste sobre el fondo de invierno.
 - Los mensajes de los elfos usan texto blanco sobre un fondo con degradado vertical rojo-verde.
 - La insignia `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
-- El botón `Escribir otra carta` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
+- El botón `Enviar carta al Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.

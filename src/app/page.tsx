@@ -273,7 +273,7 @@ export default function HomePage() {
 
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5efe6]/40 bg-[#88000f] px-6 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#f5efe6]/40"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#4E7D5B] bg-[#88000f] px-6 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#4E7D5B]/40"
                 >
                   <span aria-hidden="true">🛷</span>
                   <span>Enviar carta al Polo Norte</span>
@@ -402,7 +402,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="fixed bottom-5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-2xl border border-[#f5efe6]/40 bg-[#3d2718]/60 px-6 py-4 text-center shadow-xl backdrop-blur-md">
+            <div className="fixed bottom-5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-2xl border-2 border-[#4E7D5B] bg-[#3d2718]/60 px-6 py-4 text-center text-white shadow-xl backdrop-blur-md">
               <p className="text-xl font-bold text-white">
                 Los elfos entregaron tu carta...
               </p>
