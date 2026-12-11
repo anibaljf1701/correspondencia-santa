@@ -120,7 +120,7 @@ export default function HomePage() {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
         {/* Encabezado */}
         <header className="mb-8 text-center">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#f5efe6]/45 bg-[#88000f] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#fdfaf5] shadow-md">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-[#4E7D5B] bg-[#88000f] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-md">
             <span className="text-[#c1d2cf]" aria-hidden="true">
               ❄
             </span>
@@ -129,13 +129,13 @@ export default function HomePage() {
               ❄
             </span>
           </div>
-          <h1 className="font-serif-festive text-3xl font-bold tracking-tight text-[#fdfaf5] drop-shadow-sm sm:text-4xl lg:text-5xl">
+          <h1 className="font-serif-festive text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-5xl">
             La Correspondencia de{" "}
-            <span className="font-imperial-script text-4xl sm:text-5xl lg:text-6xl">
+            <span className="font-imperial-script text-4xl text-white sm:text-5xl lg:text-6xl">
               Papa Noel
             </span>
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-base font-medium text-[#f5efe6] sm:text-lg">
+          <p className="mx-auto mt-3 max-w-xl text-base font-medium text-white sm:text-lg">
             Escribe tu carta para Papa Noel y envíala en el próximo trineo rumbo al
             Polo Norte.
           </p>
@@ -146,9 +146,9 @@ export default function HomePage() {
           <main className="mx-auto w-full max-w-2xl">
             <section
               aria-labelledby="titulo-formulario"
-              className="rounded-2xl border border-[#f5efe6]/45 bg-[#3d2718]/20 p-6 shadow-xl backdrop-blur-xs sm:p-8"
+              className="rounded-2xl border-2 border-[#4E7D5B] bg-[#3d2718]/20 p-6 shadow-xl backdrop-blur-xs sm:p-8"
             >
-              <div className="mb-6 flex items-center justify-between border-b border-[#f5efe6]/30 pb-4">
+              <div className="mb-6 flex items-center justify-between border-b border-[#4E7D5B] pb-4">
                 <div>
                   <h2
                     id="titulo-formulario"
@@ -161,7 +161,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#f5efe6]/45 bg-[#88000f] shadow-md"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center"
                   aria-label="Sobre para Papa Noel"
                   role="img"
                 >
@@ -200,7 +200,7 @@ export default function HomePage() {
                         if (error) setError(null);
                       }}
                       placeholder="Ej. Sofía"
-                      className="w-full rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
+                      className="w-full rounded-xl border-2 border-[#4E7D5B] bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#4E7D5B]/75 shadow-xs focus:border-[#1F4A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E7D5B]/40"
                     />
                   </div>
 
@@ -223,7 +223,7 @@ export default function HomePage() {
                         if (error) setError(null);
                       }}
                       placeholder="Ej. Santiago"
-                      className="w-full rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
+                      className="w-full rounded-xl border-2 border-[#4E7D5B] bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#4E7D5B]/75 shadow-xs focus:border-[#1F4A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E7D5B]/40"
                     />
                   </div>
                 </div>
@@ -258,7 +258,7 @@ export default function HomePage() {
                       if (error) setError(null);
                     }}
                     placeholder="Querido Papa Noel, este año quiero contarte..."
-                    className="w-full resize-y rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-3 text-base leading-relaxed text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
+                    className="w-full resize-y rounded-xl border-2 border-[#4E7D5B] bg-[#fbf6ee]/95 px-4 py-3 text-base leading-relaxed text-[#3d2718] placeholder:text-[#4E7D5B]/75 shadow-xs focus:border-[#1F4A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E7D5B]/40"
                   />
                 </div>
 
@@ -402,12 +402,12 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#f5efe6]/40 bg-[#3d2718]/30 px-6 py-4 text-center backdrop-blur-xs">
-              <p className="text-xl font-bold text-[#fdfaf5]">
-                Los elfos están entregando tu carta...
+            <div className="fixed bottom-5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-2xl border border-[#f5efe6]/40 bg-[#3d2718]/60 px-6 py-4 text-center shadow-xl backdrop-blur-md">
+              <p className="text-xl font-bold text-white">
+                Los elfos entregaron tu carta...
               </p>
-              <p className="mt-1 text-sm text-[#f3e7d5]">
-                <span className="font-imperial-script text-xl">Papa Noel</span> va repartiendo cartas por el camino.
+              <p className="mt-1 text-sm text-white">
+                <span className="font-imperial-script text-xl">Papa Noel</span> ya está repartiendo las cartas.
               </p>
             </div>
           </main>
@@ -437,7 +437,7 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#6e000c] bg-[#88000f] shadow-md" aria-label="Cara de Papa Noel" role="img">
+                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden" aria-label="Cara de Papa Noel" role="img">
                     <svg
                       width="52"
                       height="52"
@@ -445,16 +445,16 @@ export default function HomePage() {
                       fill="none"
                       aria-hidden="true"
                     >
-                      <circle cx="26" cy="26" r="25" fill="#88000f" stroke="#f3e4c8" strokeWidth="1.5" />
-                      <path d="M13 20C14 9 20 5 26 5C33 5 38 10 39 20H13Z" fill="#88000f" stroke="#fdfaf5" strokeWidth="1.5" />
-                      <circle cx="39" cy="8" r="4" fill="#fdfaf5" />
-                      <path d="M12 19C15 16 37 16 40 19V23C34 21 18 21 12 23V19Z" fill="#fdfaf5" />
-                      <circle cx="26" cy="27" r="10" fill="#f3d2bd" />
-                      <circle cx="22" cy="25" r="1.2" fill="#3d2718" />
-                      <circle cx="30" cy="25" r="1.2" fill="#3d2718" />
-                      <circle cx="26" cy="29" r="2.2" fill="#88000f" opacity="0.7" />
-                      <path d="M16 31C17 42 22 45 26 45C30 45 35 42 36 31C33 35 29 36 26 36C23 36 19 35 16 31Z" fill="#fdfaf5" />
-                      <path d="M23 31C24 32 28 32 29 31C28 34 24 34 23 31Z" fill="#785034" />
+                      <circle cx="26" cy="26" r="24" stroke="#1F4A33" strokeWidth="1.5" />
+                      <path d="M13 20C14 9 20 5 26 5C33 5 38 10 39 20H13Z" fill="#1F4A33" stroke="#1F4A33" strokeWidth="1.5" />
+                      <circle cx="39" cy="8" r="4" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
+                      <path d="M12 19C15 16 37 16 40 19V23C34 21 18 21 12 23V19Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
+                      <circle cx="26" cy="27" r="10" fill="#f3d2bd" stroke="#1F4A33" strokeWidth="1" />
+                      <circle cx="22" cy="25" r="1.2" fill="#1F4A33" />
+                      <circle cx="30" cy="25" r="1.2" fill="#1F4A33" />
+                      <circle cx="26" cy="29" r="2.2" fill="#4E7D5B" opacity="0.75" />
+                      <path d="M16 31C17 42 22 45 26 45C30 45 35 42 36 31C33 35 29 36 26 36C23 36 19 35 16 31Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
+                      <path d="M23 31C24 32 28 32 29 31C28 34 24 34 23 31Z" fill="#4E7D5B" />
                     </svg>
                   </div>
                 </div>
@@ -478,7 +478,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={volverAEscribir}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#f5efe6]/45 bg-[#88000f] px-8 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#f5efe6]/40"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#4E7D5B] bg-[#88000f] px-8 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#4E7D5B]/40"
               >
                 <span aria-hidden="true">✍️</span>
                 <span>Escribir otra carta</span>

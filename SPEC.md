@@ -55,15 +55,15 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 ### Elementos ilustrados
 
-- La insignia superior `Oficina Postal del Polo Norte` usa fondo rojo `#88000f`, borde crema y copos azules claros.
-- El sobre del formulario combina rojo `#88000f` con verdes `#4E7D5B` y `#1F4A33`.
-- El sello del papiro muestra la cara ilustrada de Papa Noel, sin texto adicional dentro del círculo.
+- La insignia superior `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
+- El sobre del formulario es verde (`#4E7D5B` y `#1F4A33`) sin fondo rojo ni borde circular.
+- El sello del papiro muestra la cara verde de Papa Noel, con gorro verde y sin fondo rojo.
 - La entrega animada utiliza el trineo SVG mejorado, dos renos con cuernos ramificados, cartas arrojadas, nieve, estrellas y nariz luminosa de Rodolfo.
 
 ### Carta tipo papiro
 
 - La respuesta se presenta dentro de `.papyrus-card`.
-- Tiene fondo crema `#f3e4c8`, texturas radiales y rayadas suaves, doble marco interior y sombra elevada.
+- Tiene fondo crema `#f3e4c8`, texturas radiales y rayadas suaves, bordes quemados, doble marco interior y sombra elevada.
 - La cabecera incluye `Correo Real • Polo Norte`, el destinatario y el retrato circular de Papa Noel.
 - El pie muestra el matasellos con fecha/hora y la firma `Con cariño, Papa Noel`.
 
@@ -82,6 +82,7 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 - El campo de carta muestra un contador `cantidad / 500` en tiempo real.
 - La validación impide enviar campos vacíos o cartas que excedan 500 caracteres.
 - El envío muestra `Enviar carta al Polo Norte`.
+- El recuadro general del formulario, su separador y los campos nombre, ciudad y carta usan bordes verdes `#4E7D5B`.
 
 ### Paso 2 — Animación mejorada de entrega
 
@@ -94,7 +95,9 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 - Ambos renos presentan cuernos ramificados de color crema.
 - Se muestran partículas brillantes, una estela de nieve y estrellas animadas detrás del trineo.
 - El recorrido completo dura 8 segundos y continúa junto al `POST /api/carta`.
-- Presenta los mensajes `Los elfos están entregando tu carta...` y `Papa Noel va repartiendo cartas por el camino`.
+- Presenta los mensajes `Los elfos entregaron tu carta...` y `Papa Noel ya está repartiendo las cartas`.
+- El recuadro informativo se muestra fijo en la parte inferior para no quedar tapado por el trineo animado.
+- La carta tiene bordes quemados y envejecidos mediante sombras internas y degradados radiales.
 - El saco abierto, las cartas y la trayectoria de caída forman un reparto visible durante el vuelo.
 - Los renos están posicionados a la derecha del trineo y por debajo de Papa Noel, sin superponerse a su cabeza.
 
@@ -241,7 +244,7 @@ gcloud run deploy correspondencia-santa \
 - **Tipografía decorativa:** Imperial Script se reserva para los nombres de Papa Noel.
 - **Nombre público:** la aplicación usa `Papa Noel` en títulos, metadatos, formularios y respuestas visuales.
 - **Fondo GIF con velo:** mantiene legibles el formulario y los encabezados.
-- **Insignia roja:** `Oficina Postal del Polo Norte` usa el rojo `#88000f`.
+- **Insignia roja:** `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
 - **Sobre verde sobre rojo:** combina `#88000f`, `#4E7D5B` y `#1F4A33`.
 - **Retrato sin texto:** el sello de la postal representa la cara de Papa Noel sin incluir su nombre dentro del círculo.
 - **Animación SVG mejorada:** no usa GIF externo y permite movimiento independiente de trineo, renos, cartas y destellos.
@@ -260,3 +263,12 @@ gcloud run deploy correspondencia-santa \
 - Añadir una interfaz visible para las cartas recientes.
 - Incorporar rate limiting y moderación de contenido.
 - Añadir pruebas unitarias para `generarRespuesta` y pruebas de integración para los endpoints.
+
+---
+
+## 13. Prueba visual de colores
+
+- El título principal, el nombre Papa Noel y el subtítulo principal usan color blanco para conservar contraste sobre el fondo de invierno.
+- Los mensajes de los elfos usan texto blanco sobre un fondo con degradado vertical rojo-verde.
+- La insignia `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
+- El botón `Escribir otra carta` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
