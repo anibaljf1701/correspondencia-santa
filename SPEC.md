@@ -5,7 +5,7 @@
 **La Correspondencia de Papa Noel** es una aplicación web navideña donde una persona escribe una carta a Papa Noel y la entrega al Polo Norte. El proyecto presenta un flujo visual de tres pasos:
 
 1. **Escritura:** el usuario completa su nombre, ciudad y carta.
-2. **Entrega animada:** mientras se procesa la solicitud, Papa Noel cruza la pantalla en su trineo con dos renos y arroja cartas.
+2. **Entrega animada:** mientras se procesa la solicitud, Papa Noel cruza la pantalla en un trineo SVG mejorado.
 3. **Respuesta:** se muestra una carta antigua tipo papiro con la respuesta generada por Papa Noel.
 
 La aplicación está basada en Next.js y preparada para ejecutarse como contenedor independiente en Google Cloud Run.
@@ -18,6 +18,7 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 - **Lenguaje:** TypeScript con `strict: true`.
 - **UI:** React 19.x.
 - **Estilos:** Tailwind CSS 4.x mediante `@tailwindcss/postcss`, más CSS global personalizado.
+- **Animación:** SVG original mejorado con movimientos y destellos realizados en CSS.
 - **Backend:** Route Handlers de Next.js en `src/app/api/carta/route.ts`.
 - **Tipografía general:** Edu VIC WA NT Hand cargada con `next/font/google`.
 - **Tipografía decorativa:** Imperial Script cargada con `next/font/google`.
@@ -47,22 +48,17 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 | Azul hielo | `#c1d2cf` |
 | Estado de advertencia | `#ffd8d8` |
 
-Los verdes se utilizan para el sobre del formulario y sus detalles internos. El rojo se utiliza en la insignia `Oficina Postal del Polo Norte`, las acciones principales y el fondo del sobre.
-
 ### Tipografía
 
 - Edu VIC WA NT Hand es la fuente general de la interfaz y se carga como `--font-edu-vic` desde `src/app/layout.tsx`.
-- `.font-serif-festive` utiliza Edu VIC WA NT Hand para mantener una apariencia uniforme en títulos y textos destacados.
 - Las palabras decorativas **Papa Noel** utilizan Imperial Script mediante `.font-imperial-script`.
-- Imperial Script se carga como `--font-imperial-script`, con peso 400, subconjunto latino y `display: "swap"`.
-- Se aplica Imperial Script al título, el texto del formulario, el estado de entrega y la firma.
 
 ### Elementos ilustrados
 
 - La insignia superior `Oficina Postal del Polo Norte` usa fondo rojo `#88000f`, borde crema y copos azules claros.
-- El sobre del encabezado del formulario tiene fondo circular rojo `#88000f` y una ilustración de sobre verde.
-- El verde principal del sobre es `#4E7D5B`; los pliegues y detalles usan `#1F4A33`.
-- El sello del papiro muestra la cara ilustrada de Papa Noel, sin texto adicional ni firma dentro del círculo.
+- El sobre del formulario combina rojo `#88000f` con verdes `#4E7D5B` y `#1F4A33`.
+- El sello del papiro muestra la cara ilustrada de Papa Noel, sin texto adicional dentro del círculo.
+- La entrega animada utiliza el trineo SVG mejorado, dos renos con cuernos ramificados, cartas arrojadas, nieve, estrellas y nariz luminosa de Rodolfo.
 
 ### Carta tipo papiro
 
@@ -86,20 +82,25 @@ Los verdes se utilizan para el sobre del formulario y sus detalles internos. El 
 - El campo de carta muestra un contador `cantidad / 500` en tiempo real.
 - La validación impide enviar campos vacíos o cartas que excedan 500 caracteres.
 - El envío muestra `Enviar carta al Polo Norte`.
-- El flujo actual no incluye chips de sugerencias ni una sección visible de cartas recientes.
 
-### Paso 2 — Entrega animada
+### Paso 2 — Animación mejorada de entrega
 
 - Al enviar una carta válida, la interfaz cambia inmediatamente al estado de animación.
-- Se ejecuta una animación CSS de aproximadamente 3,4 segundos mientras continúa el `POST /api/carta`.
-- El trineo SVG viaja de izquierda a derecha y contiene a Papa Noel y su saco de cartas.
-- Incluye dos renos: uno trasero y Rodolfo, el delantero, con nariz roja.
-- Tres iconos de cartas se arrojan desde el trineo con animaciones escalonadas.
-- Muestra `Los elfos están entregando tu carta...` y `Papa Noel va en camino en su trineo con su respuesta`.
+- Se utiliza un trineo SVG con Papa Noel, saco de cartas y dos renos.
+- Papa Noel y el trineo presentan un rebote suave durante el vuelo.
+- Los renos mantienen una posición estable detrás y a la derecha del trineo durante el recorrido.
+- Rodolfo mantiene una nariz roja con efecto luminoso.
+- Catorce cartas se arrojan con tiempos, rotaciones y trayectorias distintos durante todo el recorrido.
+- Ambos renos presentan cuernos ramificados de color crema.
+- Se muestran partículas brillantes, una estela de nieve y estrellas animadas detrás del trineo.
+- El recorrido completo dura 8 segundos y continúa junto al `POST /api/carta`.
+- Presenta los mensajes `Los elfos están entregando tu carta...` y `Papa Noel va repartiendo cartas por el camino`.
+- El saco abierto, las cartas y la trayectoria de caída forman un reparto visible durante el vuelo.
+- Los renos están posicionados a la derecha del trineo y por debajo de Papa Noel, sin superponerse a su cabeza.
 
 ### Paso 3 — Respuesta de Papa Noel
 
-- Cuando finalizan la petición y la animación mínima, se muestra la respuesta generada.
+- Cuando finalizan la petición y la animación, se muestra la respuesta generada.
 - La postal contiene nombre y ciudad del destinatario, respuesta prediseñada, fecha/hora localizada y retrato circular de Papa Noel.
 - El cuerpo de la carta se limpia al mostrar la respuesta; nombre y ciudad permanecen disponibles.
 - `Escribir otra carta` vuelve al formulario y elimina la postal actual.
@@ -113,7 +114,7 @@ Los verdes se utilizan para el sobre del formulario y sus detalles internos. El 
 - Elimina espacios al inicio y al final de los tres valores.
 - Valida campos obligatorios y el límite de 500 caracteres.
 - Devuelve `201` con `{ carta: CartaRegistro }` al guardar correctamente.
-- Devuelve `400` with `{ error }` ante datos o JSON inválidos.
+- Devuelve `400` con `{ error }` ante datos o JSON inválidos.
 
 #### `GET /api/carta`
 
@@ -243,8 +244,9 @@ gcloud run deploy correspondencia-santa \
 - **Insignia roja:** `Oficina Postal del Polo Norte` usa el rojo `#88000f`.
 - **Sobre verde sobre rojo:** combina `#88000f`, `#4E7D5B` y `#1F4A33`.
 - **Retrato sin texto:** el sello de la postal representa la cara de Papa Noel sin incluir su nombre dentro del círculo.
+- **Animación SVG mejorada:** no usa GIF externo y permite movimiento independiente de trineo, renos, cartas y destellos.
 - **Flujo de tres estados:** reemplaza diseños anteriores de paneles.
-- **Animación sincronizada:** la petición y una espera mínima de 3,4 segundos se completan en paralelo.
+- **Animación sincronizada:** la petición y una espera mínima de 8 segundos se completan en paralelo.
 - **Postal como papiro:** usa una carta antigua con retrato de Papa Noel.
 - **Respuestas deterministas:** no se usa IA todavía.
 - **Validación duplicada:** cliente y servidor verifican campos vacíos y el límite de 500 caracteres.

@@ -58,45 +58,144 @@ body {
     inset 0 0 36px rgba(120, 80, 52, 0.22);
 }
 
-/* Animación de Papa Noel volando de izquierda a derecha en su trineo */
 @keyframes santa-sleigh-fly {
-  0% {
-    transform: translate3d(-45vw, 12px, 0) rotate(-2deg);
-  }
-  25% {
-    transform: translate3d(5vw, -10px, 0) rotate(1deg);
-  }
-  50% {
-    transform: translate3d(45vw, 8px, 0) rotate(-1.5deg);
-  }
-  75% {
-    transform: translate3d(82vw, -8px, 0) rotate(1.5deg);
-  }
-  100% {
-    transform: translate3d(120vw, 4px, 0) rotate(0deg);
-  }
+  0% { transform: translate3d(-55vw, 8px, 0) rotate(-1deg); }
+  20% { transform: translate3d(-15vw, -4px, 0) rotate(0deg); }
+  40% { transform: translate3d(18vw, 5px, 0) rotate(1deg); }
+  60% { transform: translate3d(48vw, -3px, 0) rotate(0deg); }
+  80% { transform: translate3d(78vw, 4px, 0) rotate(-1deg); }
+  100% { transform: translate3d(125vw, 0, 0) rotate(0deg); }
+}
+
+@keyframes sleigh-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(-1deg); }
+}
+
+@keyframes reindeer-gallop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+
+@keyframes rudolph-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px #88000f); }
+  50% { filter: drop-shadow(0 0 8px #ff4d55) drop-shadow(0 0 12px #ffd8d8); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.25; transform: translateY(0) scale(0.7); }
+  50% { opacity: 1; transform: translateY(-7px) scale(1.25); }
 }
 
 @keyframes letter-drop {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8);
+    transform: translate3d(10px, -2px, 0) rotate(8deg) scale(0.75);
   }
-  15% {
+  12% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate3d(-70px, 190px, 0) rotate(-42deg) scale(1.05);
+  }
+}
+
+@keyframes snow-trail {
+  0% { stroke-dashoffset: 36; opacity: 0.35; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.35; }
+}
+
+@keyframes mail-flight {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) rotate(-8deg) scale(.75);
+  }
+  8% { opacity: 1; }
+  45% {
     opacity: 1;
+    transform: translate3d(-38px, 72px, 0) rotate(-18deg) scale(.95);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-40px, 160px, 0) rotate(-28deg) scale(1.05);
+    transform: translate3d(-92px, 190px, 0) rotate(-52deg) scale(1.05);
   }
+}
+
+@keyframes mail-pulse {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.04); }
+}
+
+@keyframes star-trail {
+  0% { opacity: 0; transform: translateX(18px) scale(.7); }
+  18% { opacity: 1; }
+  70% { opacity: .9; }
+  100% { opacity: 0; transform: translateX(-90px) scale(1.12); }
 }
 
 .santa-sleigh-track {
   will-change: transform;
-  animation: santa-sleigh-fly 3.4s linear forwards;
+  animation: santa-sleigh-fly 8s linear forwards;
 }
 
-.dropped-letter {
-  will-change: transform, opacity;
-  animation: letter-drop 1.4s ease-in infinite;
+.sleigh-scene {
+  filter: drop-shadow(0 12px 14px rgba(20, 28, 32, 0.28));
 }
+
+.sleigh-sparkles circle {
+  animation: sparkle 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sleigh-sparkles circle:nth-child(2) { animation-delay: .25s; }
+.sleigh-sparkles circle:nth-child(3) { animation-delay: .5s; }
+.sleigh-sparkles circle:nth-child(4) { animation-delay: .75s; }
+.sleigh-sparkles circle:nth-child(5) { animation-delay: 1s; }
+
+.santa-bob { animation: sleigh-bob 1s ease-in-out infinite; }
+.rudolph-nose { animation: rudolph-glow .8s ease-in-out infinite; }
+.letter-bag { animation: mail-pulse 1.8s ease-in-out infinite; }
+
+.mail-letter {
+  position: absolute;
+  display: block;
+  font-size: 1.55rem;
+  line-height: 1;
+  will-change: transform, opacity;
+  opacity: 0;
+  animation: mail-flight 1.75s cubic-bezier(.28,.05,.35,1) infinite;
+}
+
+.mail-letter-one { left: 70px; top: 64px; animation-delay: 0s; }
+.mail-letter-two { left: 62px; top: 78px; animation-delay: .5s; }
+.mail-letter-three { left: 74px; top: 88px; animation-delay: 1s; }
+.mail-letter-four { left: 66px; top: 68px; animation-delay: 1.5s; }
+.mail-letter-five { left: 72px; top: 82px; animation-delay: 2s; }
+.mail-letter-six { left: 58px; top: 72px; animation-delay: 2.5s; }
+.mail-letter-seven { left: 76px; top: 92px; animation-delay: 3s; }
+.mail-letter-eight { left: 64px; top: 60px; animation-delay: 3.5s; }
+.mail-letter-nine { left: 69px; top: 86px; animation-delay: 4s; }
+.mail-letter-ten { left: 60px; top: 66px; animation-delay: 4.5s; }
+.mail-letter-eleven { left: 78px; top: 74px; animation-delay: 5s; }
+.mail-letter-twelve { left: 67px; top: 90px; animation-delay: 5.5s; }
+.mail-letter-thirteen { left: 56px; top: 76px; animation-delay: 6s; }
+.mail-letter-fourteen { left: 73px; top: 62px; animation-delay: 6.5s; }
+
+.star-trail {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-trail 1.8s ease-out infinite;
+}
+
+.star-trail path:nth-child(2),
+.star-trail circle:nth-child(7) { animation-delay: .25s; }
+
+.star-trail path:nth-child(3),
+.star-trail circle:nth-child(8) { animation-delay: .5s; }
+
+.star-trail path:nth-child(4),
+.star-trail circle:nth-child(9) { animation-delay: .75s; }
+
+.star-trail path:nth-child(5),
+.star-trail circle:nth-child(10) { animation-delay: 1s; }

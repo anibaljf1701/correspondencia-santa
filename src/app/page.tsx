@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 
 const MAX_CARTA_LENGTH = 500;
-const ANIMACION_DURACION_MS = 3400;
+const ANIMACION_DURACION_MS = 8000;
 
 interface CartaRegistro {
   id: string;
@@ -283,108 +283,131 @@ export default function HomePage() {
           </main>
         )}
 
-        {/* PASO 2: Animación de Papa Noel en trineo con 2 renos arrojando cartas */}
+        {/* PASO 2: Animación fluida de reparto de cartas */}
         {paso === "animacion" && (
-          <main className="relative mx-auto flex min-h-[340px] w-full flex-col items-center justify-center">
-            <div className="pointer-events-none fixed inset-x-0 top-1/2 z-30 -translate-y-1/2 overflow-hidden py-24">
-              <div className="santa-sleigh-track relative inline-flex items-end">
-                {/* Cartas arrojadas desde el trineo */}
-                <div className="relative mr-2 h-24 w-20" aria-hidden="true">
-                  <span
-                    className="dropped-letter absolute right-1 top-6 text-2xl"
-                    style={{ animationDelay: "0s" }}
-                  >
-                    ✉️
-                  </span>
-                  <span
-                    className="dropped-letter absolute right-6 top-10 text-xl"
-                    style={{ animationDelay: "0.45s" }}
-                  >
-                    💌
-                  </span>
-                  <span
-                    className="dropped-letter absolute right-3 top-14 text-2xl"
-                    style={{ animationDelay: "0.9s" }}
-                  >
-                    ✉️
-                  </span>
+          <main className="relative mx-auto flex min-h-[380px] w-full flex-col items-center justify-center">
+            <div className="pointer-events-none fixed inset-x-0 top-1/2 z-30 -translate-y-1/2 overflow-hidden py-20">
+              <div className="sleigh-scene santa-sleigh-track relative inline-flex h-[230px] items-center">
+                {/* Cartas lanzadas claramente desde el saco */}
+                <div className="mail-thrower absolute left-[5px] top-[58px] z-20 h-36 w-28" aria-hidden="true">
+                  <span className="mail-letter mail-letter-one">✉️</span>
+                  <span className="mail-letter mail-letter-two">💌</span>
+                  <span className="mail-letter mail-letter-three">✉️</span>
+                  <span className="mail-letter mail-letter-four">💌</span>
+                  <span className="mail-letter mail-letter-five">✉️</span>
+                  <span className="mail-letter mail-letter-six">💌</span>
+                  <span className="mail-letter mail-letter-seven">✉️</span>
+                  <span className="mail-letter mail-letter-eight">💌</span>
+                  <span className="mail-letter mail-letter-nine">✉️</span>
+                  <span className="mail-letter mail-letter-ten">💌</span>
+                  <span className="mail-letter mail-letter-eleven">✉️</span>
+                  <span className="mail-letter mail-letter-twelve">💌</span>
+                  <span className="mail-letter mail-letter-thirteen">✉️</span>
+                  <span className="mail-letter mail-letter-fourteen">💌</span>
                 </div>
 
-                {/* SVG: Trineo de Papa Noel + 2 renos */}
                 <svg
-                  width="320"
-                  height="110"
-                  viewBox="0 0 320 110"
+                  width="520"
+                  height="220"
+                  viewBox="0 0 520 220"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  aria-label="Papa Noel volando en su trineo con dos renos"
+                  aria-label="Papa Noel repartiendo cartas desde su trineo con dos renos"
                   className="drop-shadow-lg"
                 >
-                  {/* Patines del trineo */}
-                  <path
-                    d="M18 86 H112 C122 86 126 78 122 72"
-                    stroke="#f3e4c8"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <path d="M35 86 V74 M90 86 V74" stroke="#f3e4c8" strokeWidth="3.5" />
+                  <g className="sleigh-sparkles" fill="#fdfaf5">
+                    <circle cx="40" cy="72" r="2" />
+                    <circle cx="92" cy="42" r="1.5" />
+                    <circle cx="172" cy="28" r="2" />
+                    <circle cx="270" cy="46" r="1.5" />
+                    <circle cx="430" cy="38" r="2" />
+                    <circle cx="486" cy="70" r="1.5" />
+                  </g>
 
-                  {/* Cuerpo del trineo */}
-                  <path
-                    d="M20 52 C20 72 34 76 55 76 H98 C108 76 114 66 112 52 H84 L76 60 H42 L32 48 Z"
-                    fill="#88000f"
-                    stroke="#f3e4c8"
-                    strokeWidth="2"
-                  />
+                  {/* Trineo */}
+                  <path d="M30 178H172C192 178 201 164 194 150" stroke="#f5efe6" strokeWidth="7" strokeLinecap="round" />
+                  <path d="M58 178V152M145 178V152" stroke="#f5efe6" strokeWidth="5" strokeLinecap="round" />
+                  <path d="M42 132C42 158 64 166 91 166H154C170 166 180 151 176 132H145L132 148H78L58 128Z" fill="#88000f" stroke="#f3e4c8" strokeWidth="3" strokeLinejoin="round" />
+                  <path d="M62 132H162" stroke="#f3e4c8" strokeWidth="2" opacity="0.7" />
 
-                  {/* Saco de cartas */}
-                  <ellipse cx="44" cy="48" rx="14" ry="12" fill="#785034" />
+                  {/* Saco abierto y cartas visibles */}
+                  <g className="letter-bag">
+                    <path d="M42 126C43 104 60 94 78 99C94 103 104 116 100 132Z" fill="#785034" stroke="#f3e4c8" strokeWidth="3" />
+                    <path d="M48 109L63 101M58 98L68 88M71 101L83 91" stroke="#f3e4c8" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M58 98L51 92M68 88L76 79M83 91L93 82" stroke="#fdfaf5" strokeWidth="2.5" strokeLinecap="round" />
+                  </g>
 
                   {/* Papa Noel */}
-                  <circle cx="72" cy="44" r="11" fill="#88000f" />
-                  {/* Cabeza y barba */}
-                  <circle cx="72" cy="30" r="7.5" fill="#fde2c8" />
-                  <path d="M65 32 Q72 42 79 32 Z" fill="#ffffff" />
-                  {/* Gorro */}
-                  <path d="M64 27 L72 15 L80 27 Z" fill="#88000f" />
-                  <circle cx="72" cy="14" r="3" fill="#ffffff" />
+                  <g className="santa-bob">
+                    <circle cx="112" cy="124" r="17" fill="#88000f" />
+                    <circle cx="112" cy="104" r="12" fill="#fde2c8" />
+                    <path d="M100 109Q112 124 124 109Z" fill="#fdfaf5" />
+                    <path d="M100 99L112 78L124 99Z" fill="#88000f" stroke="#fdfaf5" strokeWidth="2" />
+                    <circle cx="112" cy="77" r="5" fill="#fdfaf5" />
+                    <circle cx="108" cy="104" r="1.5" fill="#3d2718" />
+                    <circle cx="116" cy="104" r="1.5" fill="#3d2718" />
+                    <circle cx="112" cy="109" r="2.5" fill="#88000f" />
+                  </g>
 
                   {/* Riendas */}
-                  <path
-                    d="M84 48 Q135 56 178 52 M84 48 Q175 62 248 52"
-                    stroke="#f3e4c8"
-                    strokeWidth="1.5"
-                    strokeDasharray="3 2"
-                  />
+                  <path d="M132 120Q202 128 250 118M132 120Q250 142 340 118" stroke="#f3e4c8" strokeWidth="2.5" strokeDasharray="6 4" />
 
-                  {/* Reno 1 (trasero) */}
-                  <g transform="translate(155, 36)">
-                    <ellipse cx="24" cy="24" rx="16" ry="9" fill="#785034" />
-                    <path d="M12 30 L8 46 M18 31 L16 46 M30 31 L34 46 M36 30 L42 46" stroke="#5c3b24" strokeWidth="3" strokeLinecap="round" />
-                    <path d="M34 20 L42 10 L48 12 L44 22 Z" fill="#785034" />
-                    <path d="M40 10 L38 2 M40 6 L44 3 M44 10 L48 2" stroke="#f3e4c8" strokeWidth="2" strokeLinecap="round" />
-                    <circle cx="48" cy="12" r="2.2" fill="#3d2718" />
+                  {/* Reno trasero */}
+                  <g className="reindeer reindeer-one" transform="translate(238, 112)">
+                    <ellipse cx="26" cy="30" rx="20" ry="12" fill="#785034" />
+                    <path d="M12 40L7 68M22 42L19 68M32 42L36 68M42 40L48 68" stroke="#5c3b24" strokeWidth="5" strokeLinecap="round" />
+                    <path d="M38 24L48 11L55 15L50 30Z" fill="#785034" />
+
+                    {/* Cuernos ramificados */}
+                    <g fill="none" stroke="#f3e4c8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M43 13L39 2M43 13L47 4M39 2L35 -3M39 2L42 -5" />
+                      <path d="M49 12L54 2M49 12L51 4M54 2L58 -3M54 2L57 -5" />
+                    </g>
+
+                    <circle cx="55" cy="14" r="2.5" fill="#3d2718" />
                   </g>
 
-                  {/* Reno 2 (delantero - Rodolfo) */}
-                  <g transform="translate(226, 32)">
-                    <ellipse cx="24" cy="24" rx="16" ry="9" fill="#785034" />
-                    <path d="M12 30 L8 46 M18 31 L16 46 M30 31 L34 46 M36 30 L42 46" stroke="#5c3b24" strokeWidth="3" strokeLinecap="round" />
-                    <path d="M34 20 L42 10 L48 12 L44 22 Z" fill="#785034" />
-                    <path d="M40 10 L38 2 M40 6 L44 3 M44 10 L48 2" stroke="#f3e4c8" strokeWidth="2" strokeLinecap="round" />
-                    {/* Nariz roja de Rodolfo */}
-                    <circle cx="49" cy="12" r="3" fill="#88000f" />
+                  {/* Rodolfo, claramente delante y más abajo */}
+                  <g className="reindeer reindeer-two" transform="translate(330, 106)">
+                    <ellipse cx="26" cy="34" rx="20" ry="12" fill="#785034" />
+                    <path d="M12 44L7 74M22 46L19 74M32 46L36 74M42 44L48 74" stroke="#5c3b24" strokeWidth="5" strokeLinecap="round" />
+                    <path d="M38 28L48 15L55 19L50 34Z" fill="#785034" />
+
+                    {/* Cuernos ramificados */}
+                    <g fill="none" stroke="#f3e4c8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M43 17L39 6M43 17L47 8M39 6L35 1M39 6L42 -1" />
+                      <path d="M49 16L54 6M49 16L51 8M54 6L58 1M54 6L57 -1" />
+                    </g>
+
+                    <circle cx="57" cy="19" r="4.5" fill="#88000f" className="rudolph-nose" />
                   </g>
+
+                  {/* Estela de estrellas */}
+                  <g className="star-trail" fill="#fdfaf5">
+                    <path d="M40 188L43 194L49 197L43 200L40 206L37 200L31 197L37 194Z" />
+                    <path d="M82 174L85 180L91 183L85 186L82 192L79 186L73 183L79 180Z" />
+                    <path d="M126 186L129 192L135 195L129 198L126 204L123 198L117 195L123 192Z" />
+                    <path d="M170 170L173 176L179 179L173 182L170 188L167 182L161 179L167 176Z" />
+                    <path d="M215 188L218 194L224 197L218 200L215 206L212 200L206 197L212 194Z" />
+                    <circle cx="58" cy="199" r="2" />
+                    <circle cx="108" cy="178" r="1.8" />
+                    <circle cx="150" cy="197" r="2" />
+                    <circle cx="195" cy="181" r="1.8" />
+                    <circle cx="242" cy="199" r="2" />
+                  </g>
+
+                  {/* Estela de nieve */}
+                  <path className="snow-trail" d="M38 194C122 194 184 205 276 194C350 186 422 204 494 194" stroke="#c1d2cf" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 12" />
                 </svg>
               </div>
             </div>
 
             <div className="rounded-2xl border border-[#f5efe6]/40 bg-[#3d2718]/30 px-6 py-4 text-center backdrop-blur-xs">
-              <p className="font-serif-festive text-xl font-bold text-[#fdfaf5]">
+              <p className="text-xl font-bold text-[#fdfaf5]">
                 Los elfos están entregando tu carta...
               </p>
               <p className="mt-1 text-sm text-[#f3e7d5]">
-                <span className="font-imperial-script text-xl">Papa Noel</span> va en camino en su trineo con su respuesta.
+                <span className="font-imperial-script text-xl">Papa Noel</span> va repartiendo cartas por el camino.
               </p>
             </div>
           </main>
