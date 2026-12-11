@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Por favor completa tu nombre, tu ciudad y tu carta para Santa antes de enviar.",
+          "Por favor completa tu nombre, tu ciudad y tu carta para Papa Noel antes de enviar.",
       },
       { status: 400 }
     );

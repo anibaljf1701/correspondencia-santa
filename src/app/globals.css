@@ -7,12 +7,15 @@
 body {
   background-color: #2f4653;
   color: #3d2718;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-edu-vic), cursive;
 }
 
 .font-serif-festive {
-  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: var(--font-edu-vic), cursive;
+}
+
+.font-imperial-script {
+  font-family: var(--font-imperial-script), cursive;
 }
 
 /* Fondo con GIF animado original y velo sutil para mantener legibilidad */
@@ -31,7 +34,7 @@ body {
   background-repeat: no-repeat;
 }
 
-/* Estilo de papiro / carta antigua para la respuesta de Santa */
+/* Estilo de papiro / carta antigua para la respuesta de Papa Noel */
 .papyrus-card {
   background-color: #f3e4c8;
   background-image:
@@ -55,7 +58,7 @@ body {
     inset 0 0 36px rgba(120, 80, 52, 0.22);
 }
 
-/* Animación de Santa volando de izquierda a derecha en su trineo */
+/* Animación de Papa Noel volando de izquierda a derecha en su trineo */
 @keyframes santa-sleigh-fly {
   0% {
     transform: translate3d(-45vw, 12px, 0) rotate(-2deg);

@@ -35,7 +35,7 @@ const PLANTILLAS_RESPUESTA: PlantillaRespuesta[] = [
 ];
 
 /**
- * Genera una respuesta cálida y festiva de Santa Claus.
+ * Genera una respuesta cálida y festiva de Papa Noel.
  * Diseñada para poder reemplazarse fácilmente en el futuro por una llamada a un modelo de IA.
  */
 export function generarRespuesta({ nombre, ciudad, carta }: CartaInput): string {
@@ -57,7 +57,7 @@ function getStore(): CartaRegistro[] {
 }
 
 /**
- * Genera la respuesta de Santa y guarda la carta en la lista en memoria del servidor.
+ * Genera la respuesta de Papa Noel y guarda la carta en la lista en memoria del servidor.
  */
 export function guardarCarta(input: CartaInput): CartaRegistro {
   const respuesta = generarRespuesta(input);

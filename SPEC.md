@@ -1,26 +1,28 @@
-# La Correspondencia de Santa — Especificación del Proyecto
+# La Correspondencia de Papa Noel — Especificación del Proyecto
 
 ## 1. Objetivo
 
-**La Correspondencia de Santa** es una aplicación web navideña en la que una persona escribe una carta a Santa Claus y la entrega al Polo Norte. El proyecto presenta un flujo visual de tres pasos:
+**La Correspondencia de Papa Noel** es una aplicación web navideña donde una persona escribe una carta a Papa Noel y la entrega al Polo Norte. El proyecto presenta un flujo visual de tres pasos:
 
 1. **Escritura:** el usuario completa su nombre, ciudad y carta.
-2. **Entrega animada:** mientras se procesa la solicitud, Santa cruza la pantalla en su trineo con dos renos y arroja cartas.
-3. **Respuesta:** se muestra una carta antigua tipo papiro con la respuesta generada por Santa.
+2. **Entrega animada:** mientras se procesa la solicitud, Papa Noel cruza la pantalla en su trineo con dos renos y arroja cartas.
+3. **Respuesta:** se muestra una carta antigua tipo papiro con la respuesta generada por Papa Noel.
 
-La aplicación está basada en Next.js y preparada para ejecutarse como contenedor independiente en **Google Cloud Run**.
+La aplicación está basada en Next.js y preparada para ejecutarse como contenedor independiente en Google Cloud Run.
 
 ---
 
 ## 2. Stack técnico
 
-- **Framework:** Next.js `15.x` (App Router)
-- **Lenguaje:** TypeScript (`strict: true`)
-- **UI:** React `19.x`
-- **Estilos:** Tailwind CSS `4.x` mediante `@tailwindcss/postcss`, más estilos globales personalizados en `globals.css`
-- **Backend:** Route Handlers de Next.js (`src/app/api/carta/route.ts`)
-- **Despliegue:** Next.js `output: "standalone"`, Docker multi-etapa con Node `20-alpine` y Google Cloud Run en el puerto `8080`
-- **Datos:** almacenamiento temporal en memoria dentro del proceso del servidor
+- **Framework:** Next.js 15.x con App Router.
+- **Lenguaje:** TypeScript con `strict: true`.
+- **UI:** React 19.x.
+- **Estilos:** Tailwind CSS 4.x mediante `@tailwindcss/postcss`, más CSS global personalizado.
+- **Backend:** Route Handlers de Next.js en `src/app/api/carta/route.ts`.
+- **Tipografía general:** Edu VIC WA NT Hand cargada con `next/font/google`.
+- **Tipografía decorativa:** Imperial Script cargada con `next/font/google`.
+- **Despliegue:** Next.js `output: "standalone"`, Docker multi-etapa con Node 20 Alpine y puerto 8080.
+- **Datos:** almacenamiento temporal en memoria dentro del proceso del servidor.
 
 ---
 
@@ -28,9 +30,9 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 ### Fondo
 
-- El fondo ocupa toda la pantalla y está fijado mediante `.winter-bg-layer`.
-- Utiliza el recurso animado `/bg-winter.gif` con `background-size: cover` y `background-position: center`.
-- Sobre el GIF se aplica un velo lineal azul oscuro semitransparente para mejorar el contraste.
+- `.winter-bg-layer` ocupa la pantalla completa y permanece fijada.
+- Utiliza `/bg-winter.gif` con `background-size: cover` y `background-position: center`.
+- Tiene un velo lineal azul oscuro semitransparente para mejorar el contraste.
 - El color base del fondo es `#2f4653`.
 
 ### Paleta actual
@@ -39,23 +41,35 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 |---|---|
 | Fondo y texto oscuro | `#2f4653`, `#3d2718` |
 | Marrones cálidos | `#785034`, `#5c3e28`, `#5c3b24` |
-| Rojo Santa / acción principal | `#88000f`, `#6e000c` |
+| Rojo Papa Noel / insignias / acción principal | `#88000f`, `#6e000c` |
+| Verdes festivos | `#1F4A33`, `#4E7D5B` |
 | Blancos y cremas | `#fdfaf5`, `#f5efe6`, `#f3e7d5`, `#fbf6ee`, `#f3e4c8` |
-| Azul hielo de acentos | `#c1d2cf` |
+| Azul hielo | `#c1d2cf` |
 | Estado de advertencia | `#ffd8d8` |
+
+Los verdes se utilizan para el sobre del formulario y sus detalles internos. El rojo se utiliza en la insignia `Oficina Postal del Polo Norte`, las acciones principales y el fondo del sobre.
 
 ### Tipografía
 
-- La interfaz usa una pila de fuentes sans-serif del sistema.
-- Los títulos y la carta usan `Georgia, Cambria, "Times New Roman", Times, serif` mediante `.font-serif-festive`.
-- La aplicación mantiene las fuentes locales y no descarga fuentes externas durante el build.
+- Edu VIC WA NT Hand es la fuente general de la interfaz y se carga como `--font-edu-vic` desde `src/app/layout.tsx`.
+- `.font-serif-festive` utiliza Edu VIC WA NT Hand para mantener una apariencia uniforme en títulos y textos destacados.
+- Las palabras decorativas **Papa Noel** utilizan Imperial Script mediante `.font-imperial-script`.
+- Imperial Script se carga como `--font-imperial-script`, con peso 400, subconjunto latino y `display: "swap"`.
+- Se aplica Imperial Script al título, el texto del formulario, el estado de entrega y la firma.
+
+### Elementos ilustrados
+
+- La insignia superior `Oficina Postal del Polo Norte` usa fondo rojo `#88000f`, borde crema y copos azules claros.
+- El sobre del encabezado del formulario tiene fondo circular rojo `#88000f` y una ilustración de sobre verde.
+- El verde principal del sobre es `#4E7D5B`; los pliegues y detalles usan `#1F4A33`.
+- El sello del papiro muestra la cara ilustrada de Papa Noel, sin texto adicional ni firma dentro del círculo.
 
 ### Carta tipo papiro
 
 - La respuesta se presenta dentro de `.papyrus-card`.
-- Tiene fondo crema `#f3e4c8`, texturas radiales y rayadas muy suaves, doble marco interior y una sombra elevada.
-- La cabecera incluye `Correo Real • Polo Norte`, el destinatario y un sello circular de lacre rojo.
-- El pie muestra el matasellos con fecha/hora y la firma `Con cariño, Santa Claus`.
+- Tiene fondo crema `#f3e4c8`, texturas radiales y rayadas suaves, doble marco interior y sombra elevada.
+- La cabecera incluye `Correo Real • Polo Norte`, el destinatario y el retrato circular de Papa Noel.
+- El pie muestra el matasellos con fecha/hora y la firma `Con cariño, Papa Noel`.
 
 ---
 
@@ -63,38 +77,33 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 ### Paso 1 — Escritura
 
-- El encabezado muestra la insignia `Oficina Postal del Polo Norte`, el título y una breve invitación.
+- El encabezado muestra `Oficina Postal del Polo Norte` sobre fondo rojo y `La Correspondencia de Papa Noel`.
 - El formulario está centrado en un recuadro semitransparente con borde claro y efecto de desenfoque.
 - Campos obligatorios:
   - **Tu nombre:** máximo 80 caracteres.
   - **Tu ciudad:** máximo 80 caracteres.
-  - **Tu carta para Santa:** máximo 500 caracteres.
+  - **Tu carta para Papa Noel:** máximo 500 caracteres.
 - El campo de carta muestra un contador `cantidad / 500` en tiempo real.
 - La validación impide enviar campos vacíos o cartas que excedan 500 caracteres.
-- El envío muestra una única acción principal: `Enviar carta al Polo Norte`.
+- El envío muestra `Enviar carta al Polo Norte`.
 - El flujo actual no incluye chips de sugerencias ni una sección visible de cartas recientes.
 
 ### Paso 2 — Entrega animada
 
 - Al enviar una carta válida, la interfaz cambia inmediatamente al estado de animación.
-- Se ejecuta una animación CSS de aproximadamente 3,4 segundos mientras continúa la petición `POST /api/carta`.
-- El trineo SVG viaja de izquierda a derecha y contiene a Santa y su saco de cartas.
-- La composición incluye dos renos: un reno trasero y Rodolfo, el delantero, con nariz roja.
+- Se ejecuta una animación CSS de aproximadamente 3,4 segundos mientras continúa el `POST /api/carta`.
+- El trineo SVG viaja de izquierda a derecha y contiene a Papa Noel y su saco de cartas.
+- Incluye dos renos: uno trasero y Rodolfo, el delantero, con nariz roja.
 - Tres iconos de cartas se arrojan desde el trineo con animaciones escalonadas.
-- Se muestra el mensaje `Los elfos están entregando tu carta...` y `Santa va en camino en su trineo con su respuesta`.
-- El formulario no se muestra durante este estado.
+- Muestra `Los elfos están entregando tu carta...` y `Papa Noel va en camino en su trineo con su respuesta`.
 
-### Paso 3 — Respuesta de Santa
+### Paso 3 — Respuesta de Papa Noel
 
-- Cuando finalizan tanto la petición como la animación mínima, se muestra la respuesta generada por Santa.
-- La postal contiene:
-  - Nombre y ciudad del destinatario.
-  - Respuesta personalizada prediseñada.
-  - Fecha/hora de creación en formato localizado para español.
-  - Sello de lacre con copo de nieve y firma de Santa.
-- Al confirmar la respuesta, el cuerpo de la carta se limpia; nombre y ciudad permanecen disponibles.
-- El botón `Escribir otra carta` vuelve al primer paso y elimina la postal actual.
-- Si ocurre un error HTTP o de conexión, el usuario vuelve al formulario y recibe un mensaje en una alerta roja.
+- Cuando finalizan la petición y la animación mínima, se muestra la respuesta generada.
+- La postal contiene nombre y ciudad del destinatario, respuesta prediseñada, fecha/hora localizada y retrato circular de Papa Noel.
+- El cuerpo de la carta se limpia al mostrar la respuesta; nombre y ciudad permanecen disponibles.
+- `Escribir otra carta` vuelve al formulario y elimina la postal actual.
+- Los errores HTTP o de conexión regresan al formulario y muestran una alerta roja.
 
 ### Endpoints
 
@@ -102,20 +111,15 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 - Recibe `nombre`, `ciudad` y `carta` como JSON.
 - Elimina espacios al inicio y al final de los tres valores.
-- Valida nombre, ciudad y carta obligatorios.
-- Limita la carta a 500 caracteres.
+- Valida campos obligatorios y el límite de 500 caracteres.
 - Devuelve `201` con `{ carta: CartaRegistro }` al guardar correctamente.
-- Devuelve `400` con `{ error }` si el JSON o los datos son inválidos.
-- Devuelve `400` si el cuerpo no tiene el formato esperado.
+- Devuelve `400` with `{ error }` ante datos o JSON inválidos.
 
 #### `GET /api/carta`
 
-- Devuelve las cartas almacenadas con:
-  ```json
-  { "cartas": CartaRegistro[] }
-  ```
-- Las cartas se mantienen ordenadas de la más nueva a la más antigua.
-- El endpoint existe y conserva los registros en memoria, pero el frontend actual no realiza una consulta `GET` ni muestra una sección de cartas recientes.
+- Devuelve `{ cartas: CartaRegistro[] }`.
+- Las cartas están ordenadas de la más nueva a la más antigua.
+- El frontend actual no consulta este endpoint ni muestra cartas recientes.
 
 ---
 
@@ -134,21 +138,23 @@ interface CartaRegistro {
 
 - `id`: UUID generado con `crypto.randomUUID()`.
 - `nombre` y `ciudad`: datos enviados por el usuario.
-- `carta`: texto de la carta original recortado con `trim()`.
-- `respuesta`: texto generado por una de las plantillas de `src/lib/santa.ts`.
+- `carta`: texto original recortado con `trim()`.
+- `respuesta`: texto generado por una plantilla de `src/lib/santa.ts`.
 - `creadaEn`: fecha ISO generada al guardar.
+
+Las referencias internas a `santa`, como nombres de archivos o variables técnicas, no modifican el nombre público de la aplicación.
 
 ---
 
-## 6. Respuestas de Santa
+## 6. Respuestas de Papa Noel
 
-`generarRespuesta({ nombre, ciudad, carta })` selecciona una de cinco plantillas cálidas en español. La selección usa una semilla basada en las longitudes de nombre, ciudad y carta:
+`generarRespuesta({ nombre, ciudad, carta })` selecciona una de cinco plantillas cálidas en español usando las longitudes de nombre, ciudad y carta:
 
 ```ts
 const semilla = (nombre.length + ciudad.length + carta.length) % 5;
 ```
 
-Las plantillas personalizan el nombre y la ciudad y pueden mencionar el taller de los elfos, Rodolfo, el trineo o la magia navideña. Esta función está aislada para permitir reemplazarla en el futuro por una integración de IA sin modificar el contrato de la API ni el componente principal.
+Las plantillas personalizan nombre y ciudad y pueden mencionar el taller de los elfos, Rodolfo, el trineo o la magia navideña.
 
 ---
 
@@ -156,50 +162,41 @@ Las plantillas personalizan el nombre y la ciudad y pueden mencionar el taller d
 
 ```text
 correspondencia-santa/
-├── .dockerignore               # Excluye archivos innecesarios del contexto Docker
-├── .gcloudignore               # Excluye archivos innecesarios al desplegar en Google Cloud
-├── .gitignore                  # Ignora dependencias, builds y archivos locales
-├── Dockerfile                  # Build multi-etapa, usuario nextjs y puerto 8080
-├── SPEC.md                     # Especificación técnica y funcional
-├── next-env.d.ts
-├── next.config.ts              # output: "standalone"
-├── package.json                # Dependencias y scripts npm
-├── postcss.config.mjs          # Plugin @tailwindcss/postcss
-├── tsconfig.json               # Configuración TypeScript y alias @/*
+├── Dockerfile
+├── SPEC.md
+├── next.config.ts
+├── package.json
+├── postcss.config.mjs
+├── tsconfig.json
 ├── public/
-│   └── bg-winter.gif           # Fondo animado de invierno
+│   └── bg-winter.gif
 └── src/
     ├── app/
-    │   ├── api/carta/route.ts  # Endpoints GET y POST
-    │   ├── globals.css         # Fondo GIF, paleta, papiro y animaciones
-    │   ├── layout.tsx          # Layout raíz y metadatos en español
-    │   └── page.tsx            # Flujo actual de escritura, animación y respuesta
+    │   ├── api/carta/route.ts
+    │   ├── globals.css
+    │   ├── layout.tsx
+    │   └── page.tsx
     └── lib/
-        └── santa.ts            # Plantillas, UUID y almacenamiento temporal
+        └── santa.ts
 ```
 
 ---
 
 ## 8. Almacenamiento
 
-Las cartas se conservan en un arreglo en memoria mediante:
+Las cartas se conservan en `globalThis.__cartasRecientes`:
 
-```ts
-globalThis.__cartasRecientes
-```
-
-- Máximo: 50 registros.
-- Se añaden al inicio del arreglo con `unshift()`.
-- Una copia del arreglo se devuelve al solicitar las cartas recientes.
-- El estado persiste durante la ejecución y evita reinicios accidentales durante HMR en desarrollo.
-- Los datos se pierden al reiniciar el servidor o al desplegar nuevas instancias.
-- En Cloud Run no existe garantía de compartir datos entre réplicas.
+- Máximo de 50 registros.
+- Se añaden al inicio con `unshift()`.
+- Los datos persisten durante la ejecución y evitan reinicios accidentales por HMR.
+- Se pierden al reiniciar el servidor o cambiar de instancia.
+- Cloud Run no garantiza compartir datos entre réplicas.
 
 ---
 
 ## 9. Cómo correr en local
 
-Requisitos: Node.js `20+` y npm.
+Requisitos: Node.js 20+ y npm.
 
 ```bash
 npm install
@@ -208,7 +205,7 @@ npm run dev
 
 Abrir `http://localhost:3000`.
 
-Comandos disponibles:
+Otros comandos:
 
 ```bash
 npm run build
@@ -216,32 +213,16 @@ npm run start
 npx tsc --noEmit
 ```
 
-El proyecto también contiene el script `npm run lint`, aunque actualmente debe evaluarse según la configuración de ESLint del entorno.
-
 ---
 
 ## 10. Despliegue
 
-`next.config.ts` configura `output: "standalone"`. El `Dockerfile` usa tres etapas:
-
-1. `deps`: instala dependencias.
-2. `builder`: ejecuta `npm run build`.
-3. `runner`: ejecuta `.next/standalone` sobre `node:20-alpine` con usuario no privilegiado `nextjs`.
-
-Variables y puerto del contenedor:
-
-- `NODE_ENV=production`
-- `PORT=8080`
-- `HOSTNAME=0.0.0.0`
-
-Comandos de despliegue:
+`next.config.ts` configura `output: "standalone"`. El `Dockerfile` usa tres etapas: dependencias, compilación y ejecución. La imagen final usa un usuario no privilegiado y escucha en `0.0.0.0:8080`.
 
 ```bash
 docker build -t correspondencia-santa .
 docker run -p 8080:8080 correspondencia-santa
 ```
-
-Ejemplo para Cloud Run:
 
 ```bash
 gcloud run deploy correspondencia-santa \
@@ -255,22 +236,25 @@ gcloud run deploy correspondencia-santa \
 
 ## 11. Decisiones tomadas
 
-- **Fondo GIF con velo:** se usa `/bg-winter.gif` y una capa semitransparente azul oscura para mantener legibles el formulario y los encabezados.
-- **Flujo de tres estados:** `escribir`, `animacion` y `respuesta` reemplaza cualquier diseño previo de dos paneles.
-- **Animación sincronizada:** la petición y una espera mínima de 3,4 segundos se realizan en paralelo, evitando que el usuario llegue a la respuesta antes de completar la entrega visual.
-- **Postal como papiro:** la respuesta usa una carta antigua en lugar de una postal moderna con cabecera postal dividida.
-- **Animación hecha con CSS y SVG:** no requiere recursos externos ni librerías adicionales de animación.
-- **Respuestas deterministas:** no se usa IA todavía; la plantilla se elige según la longitud de los datos.
+- **Tipografía general:** Edu VIC WA NT Hand se usa en toda la interfaz.
+- **Tipografía decorativa:** Imperial Script se reserva para los nombres de Papa Noel.
+- **Nombre público:** la aplicación usa `Papa Noel` en títulos, metadatos, formularios y respuestas visuales.
+- **Fondo GIF con velo:** mantiene legibles el formulario y los encabezados.
+- **Insignia roja:** `Oficina Postal del Polo Norte` usa el rojo `#88000f`.
+- **Sobre verde sobre rojo:** combina `#88000f`, `#4E7D5B` y `#1F4A33`.
+- **Retrato sin texto:** el sello de la postal representa la cara de Papa Noel sin incluir su nombre dentro del círculo.
+- **Flujo de tres estados:** reemplaza diseños anteriores de paneles.
+- **Animación sincronizada:** la petición y una espera mínima de 3,4 segundos se completan en paralelo.
+- **Postal como papiro:** usa una carta antigua con retrato de Papa Noel.
+- **Respuestas deterministas:** no se usa IA todavía.
 - **Validación duplicada:** cliente y servidor verifican campos vacíos y el límite de 500 caracteres.
-- **Tipografías locales:** se evitan descargas externas de fuentes para simplificar builds y despliegues.
 
 ---
 
 ## 12. Pendientes
 
-- Conectar una IA real para generar respuestas más personales a partir del contenido completo de la carta.
+- Conectar una IA real para generar respuestas más personales.
 - Reemplazar el almacenamiento en memoria por Firestore, PostgreSQL, Redis u otra persistencia compartida.
-- Añadir una interfaz visible para las cartas recientes si se quiere utilizar el `GET /api/carta` existente.
-- Incorporar rate limiting, moderación de contenido y protección contra abuso.
-- Añadir pruebas unitarias para `generarRespuesta` y pruebas de integración para ambos endpoints.
-- Reconfigurar o ampliar el linting del proyecto según las reglas de Next.js y ESLint vigentes.
+- Añadir una interfaz visible para las cartas recientes.
+- Incorporar rate limiting y moderación de contenido.
+- Añadir pruebas unitarias para `generarRespuesta` y pruebas de integración para los endpoints.

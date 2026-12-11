@@ -51,7 +51,7 @@ export default function HomePage() {
 
     if (!nombreLimpio || !ciudadLimpia || !cartaLimpia) {
       setError(
-        "Por favor completa tu nombre, tu ciudad y tu carta para Santa antes de enviar."
+        "Por favor completa tu nombre, tu ciudad y tu carta para Papa Noel antes de enviar."
       );
       return;
     }
@@ -120,7 +120,7 @@ export default function HomePage() {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
         {/* Encabezado */}
         <header className="mb-8 text-center">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#f5efe6]/45 bg-[#785034]/85 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#fdfaf5] shadow-xs">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#f5efe6]/45 bg-[#88000f] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#fdfaf5] shadow-md">
             <span className="text-[#c1d2cf]" aria-hidden="true">
               ❄
             </span>
@@ -130,10 +130,13 @@ export default function HomePage() {
             </span>
           </div>
           <h1 className="font-serif-festive text-3xl font-bold tracking-tight text-[#fdfaf5] drop-shadow-sm sm:text-4xl lg:text-5xl">
-            La Correspondencia de Santa
+            La Correspondencia de{" "}
+            <span className="font-imperial-script text-4xl sm:text-5xl lg:text-6xl">
+              Papa Noel
+            </span>
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-base font-medium text-[#f5efe6] sm:text-lg">
-            Escribe tu carta para Santa y envíala en el próximo trineo rumbo al
+            Escribe tu carta para Papa Noel y envíala en el próximo trineo rumbo al
             Polo Norte.
           </p>
         </header>
@@ -158,10 +161,21 @@ export default function HomePage() {
                   </p>
                 </div>
                 <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#f5efe6]/45 bg-[#785034]/70 text-xl"
-                  aria-hidden="true"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#f5efe6]/45 bg-[#88000f] shadow-md"
+                  aria-label="Sobre para Papa Noel"
+                  role="img"
                 >
-                  ✉️
+                  <svg
+                    width="24"
+                    height="18"
+                    viewBox="0 0 24 18"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect x="1" y="1" width="22" height="16" rx="2" fill="#4E7D5B" stroke="#fdfaf5" strokeWidth="1.5" />
+                    <path d="M2.5 3L12 10L21.5 3" stroke="#1F4A33" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2.5 15L8.5 9.5M21.5 15L15.5 9.5" stroke="#1F4A33" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
                 </span>
               </div>
 
@@ -220,7 +234,7 @@ export default function HomePage() {
                       htmlFor="carta"
                       className="block text-sm font-bold text-[#fdfaf5]"
                     >
-                      Tu carta para Santa
+                      Tu carta para <span className="font-imperial-script text-lg">Papa Noel</span>
                     </label>
                     <span
                       className={`text-xs font-bold ${
@@ -243,7 +257,7 @@ export default function HomePage() {
                       setCarta(e.target.value);
                       if (error) setError(null);
                     }}
-                    placeholder="Querido Santa, este año quiero contarte..."
+                    placeholder="Querido Papa Noel, este año quiero contarte..."
                     className="w-full resize-y rounded-xl border-2 border-[#785034]/75 bg-[#fbf6ee]/95 px-4 py-3 text-base leading-relaxed text-[#3d2718] placeholder:text-[#785034]/65 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/30"
                   />
                 </div>
@@ -269,7 +283,7 @@ export default function HomePage() {
           </main>
         )}
 
-        {/* PASO 2: Animación de Santa en trineo con 2 renos arrojando cartas */}
+        {/* PASO 2: Animación de Papa Noel en trineo con 2 renos arrojando cartas */}
         {paso === "animacion" && (
           <main className="relative mx-auto flex min-h-[340px] w-full flex-col items-center justify-center">
             <div className="pointer-events-none fixed inset-x-0 top-1/2 z-30 -translate-y-1/2 overflow-hidden py-24">
@@ -296,14 +310,14 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                {/* SVG: Trineo de Santa + 2 renos */}
+                {/* SVG: Trineo de Papa Noel + 2 renos */}
                 <svg
                   width="320"
                   height="110"
                   viewBox="0 0 320 110"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  aria-label="Santa Claus volando en su trineo con dos renos"
+                  aria-label="Papa Noel volando en su trineo con dos renos"
                   className="drop-shadow-lg"
                 >
                   {/* Patines del trineo */}
@@ -326,7 +340,7 @@ export default function HomePage() {
                   {/* Saco de cartas */}
                   <ellipse cx="44" cy="48" rx="14" ry="12" fill="#785034" />
 
-                  {/* Santa Claus */}
+                  {/* Papa Noel */}
                   <circle cx="72" cy="44" r="11" fill="#88000f" />
                   {/* Cabeza y barba */}
                   <circle cx="72" cy="30" r="7.5" fill="#fde2c8" />
@@ -370,24 +384,22 @@ export default function HomePage() {
                 Los elfos están entregando tu carta...
               </p>
               <p className="mt-1 text-sm text-[#f3e7d5]">
-                Santa va en camino en su trineo con su respuesta.
+                <span className="font-imperial-script text-xl">Papa Noel</span> va en camino en su trineo con su respuesta.
               </p>
             </div>
           </main>
         )}
 
-        {/* PASO 3: Respuesta de Santa en formato carta antigua / papiro */}
+        {/* PASO 3: Respuesta de Papa Noel en formato carta antigua / papiro */}
         {paso === "respuesta" && postalActual && (
           <main className="mx-auto w-full max-w-2xl">
             <article className="papyrus-card relative overflow-hidden rounded-2xl border-2 border-[#785034]/75 p-6 sm:p-10">
-              {/* Doble marco interior tipo papiro antiguo */}
               <div
                 className="pointer-events-none absolute inset-3 rounded-xl border border-[#785034]/35"
                 aria-hidden="true"
               />
 
               <div className="relative z-10">
-                {/* Cabecera del papiro */}
                 <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-[#785034]/35 pb-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-[#88000f]">
@@ -402,35 +414,43 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  {/* Sello de lacre */}
-                  <div className="flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-[#6e000c] bg-[#88000f] text-center text-[#fdfaf5] shadow-md">
-                    <span className="text-lg leading-none" aria-hidden="true">
-                      ❄
-                    </span>
-                    <span className="text-[8px] font-bold uppercase tracking-wider">
-                      Santa
-                    </span>
+                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#6e000c] bg-[#88000f] shadow-md" aria-label="Cara de Papa Noel" role="img">
+                    <svg
+                      width="52"
+                      height="52"
+                      viewBox="0 0 52 52"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="26" cy="26" r="25" fill="#88000f" stroke="#f3e4c8" strokeWidth="1.5" />
+                      <path d="M13 20C14 9 20 5 26 5C33 5 38 10 39 20H13Z" fill="#88000f" stroke="#fdfaf5" strokeWidth="1.5" />
+                      <circle cx="39" cy="8" r="4" fill="#fdfaf5" />
+                      <path d="M12 19C15 16 37 16 40 19V23C34 21 18 21 12 23V19Z" fill="#fdfaf5" />
+                      <circle cx="26" cy="27" r="10" fill="#f3d2bd" />
+                      <circle cx="22" cy="25" r="1.2" fill="#3d2718" />
+                      <circle cx="30" cy="25" r="1.2" fill="#3d2718" />
+                      <circle cx="26" cy="29" r="2.2" fill="#88000f" opacity="0.7" />
+                      <path d="M16 31C17 42 22 45 26 45C30 45 35 42 36 31C33 35 29 36 26 36C23 36 19 35 16 31Z" fill="#fdfaf5" />
+                      <path d="M23 31C24 32 28 32 29 31C28 34 24 34 23 31Z" fill="#785034" />
+                    </svg>
                   </div>
                 </div>
 
-                {/* Texto de la carta en papiro */}
                 <p className="font-serif-festive text-lg leading-relaxed text-[#3d2718] sm:text-xl">
                   {postalActual.respuesta}
                 </p>
 
-                {/* Firma y matasellos */}
                 <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-[#785034]/35 pt-4">
                   <p className="text-xs font-medium text-[#785034]">
                     Matasellos del Polo Norte • {formatearFecha(postalActual.creadaEn)}
                   </p>
                   <p className="font-serif-festive text-xl font-bold italic text-[#88000f]">
-                    Con cariño, Santa Claus
+                    Con cariño, <span className="font-imperial-script text-3xl">Papa Noel</span>
                   </p>
                 </div>
               </div>
             </article>
 
-            {/* Botón para volver a la primera pantalla */}
             <div className="mt-6 text-center">
               <button
                 type="button"
