@@ -8,6 +8,7 @@ Aplicación navideña construida con Next.js donde los usuarios escriben una car
 - Validación de campos y límite de 500 caracteres.
 - Animación de trineo, renos y reparto de cartas durante ocho segundos.
 - Respuesta personalizada de Papa Noel presentada como papiro.
+- Respuestas generadas con Gemini en Vertex AI usando el SDK `@google/genai`.
 - Diseño adaptado a dispositivos móviles y escritorio.
 - API integrada con Next.js App Router.
 - Preparado para despliegue en Google Cloud Run con Docker.
@@ -17,6 +18,7 @@ Aplicación navideña construida con Next.js donde los usuarios escriben una car
 - Next.js 15 y App Router
 - React 19
 - TypeScript
+- `@google/genai` con Vertex AI
 - Tailwind CSS 4
 - Edu VIC WA NT Hand
 - Imperial Script
@@ -31,10 +33,15 @@ Requisitos:
 
 ```bash
 npm install
+gcloud auth application-default login
 npm run dev
 ```
 
 Abrir `http://localhost:3000`.
+
+La llamada local usa Application Default Credentials (ADC). La cuenta autenticada debe tener el rol `roles/aiplatform.user` en el proyecto configurado. No se necesitan credenciales en el navegador.
+
+La integración está configurada en el servidor con el proyecto `gen-lang-client-0300311683`, la ubicación `global` y el modelo `gemini-3.8-flash`.
 
 ## Comandos disponibles
 
@@ -59,13 +66,21 @@ npx tsc --noEmit
 }
 ```
 
-Devuelve el registro creado con la respuesta generada.
+Genera la respuesta con Gemini en Vertex AI y devuelve `201`:
+
+```json
+{
+  "respuesta": "¡Ho, ho, ho! ..."
+}
+```
+
+Los datos inválidos devuelven `400` con `{ "error": "..." }`. Si Vertex AI no está disponible o falla la autenticación, devuelve `502`.
 
 ### Consultar cartas recientes
 
 `GET /api/carta`
 
-Devuelve las cartas almacenadas en memoria, ordenadas desde la más reciente.
+Devuelve `{ "cartas": [...] }` con las cartas almacenadas en memoria, ordenadas desde la más reciente. Cada registro incluye nombre, ciudad, carta, respuesta y fecha de creación.
 
 > Las cartas se almacenan temporalmente en memoria. Se pierden al reiniciar el servidor o cambiar de instancia.
 
@@ -77,6 +92,8 @@ docker run -p 8080:8080 correspondencia-santa
 ```
 
 La aplicación escucha en `0.0.0.0:8080`.
+
+En Cloud Run, la cuenta de servicio de ejecución necesita el rol `roles/aiplatform.user` en el proyecto indicado arriba. La API de Vertex AI debe estar habilitada. No configures credenciales de usuario dentro de la imagen.
 
 ## Documentación
 
