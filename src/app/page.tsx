@@ -13,6 +13,54 @@ interface PostalRespuesta {
 }
 
 type PasoFlujo = "escribir" | "animacion" | "respuesta";
+type Personalidad = "musico" | "tecnologico" | "tradicional";
+
+const PERSONALIDADES: { id: Personalidad; nombre: string }[] = [
+  { id: "musico", nombre: "Papa Noel Músico" },
+  { id: "tecnologico", nombre: "Papa Noel Tecnológico" },
+  { id: "tradicional", nombre: "Papa Noel Tradicional" },
+];
+
+function SantaAvatar({
+  personalidad,
+  size = 72,
+}: {
+  personalidad: Personalidad;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 52 52"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="26" cy="26" r="24" stroke="#1F4A33" strokeWidth="1.5" />
+      <path d="M13 20C14 9 20 5 26 5C33 5 38 10 39 20H13Z" fill="#1F4A33" stroke="#1F4A33" strokeWidth="1.5" />
+      <circle cx="39" cy="8" r="4" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
+      <path d="M12 19C15 16 37 16 40 19V23C34 21 18 21 12 23V19Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
+      <circle cx="26" cy="27" r="10" fill="#f3d2bd" stroke="#1F4A33" strokeWidth="1" />
+      <circle cx="22" cy="25" r="1.2" fill="#1F4A33" />
+      <circle cx="30" cy="25" r="1.2" fill="#1F4A33" />
+      {personalidad === "tecnologico" && (
+        <g stroke="#4E7D5B" strokeWidth="1.3">
+          <circle cx="22" cy="25" r="3.2" />
+          <circle cx="30" cy="25" r="3.2" />
+          <path d="M25.2 25H26.8M18.8 24L16.5 23M33.2 24L35.5 23" />
+        </g>
+      )}
+      <circle cx="26" cy="29" r="2.2" fill="#4E7D5B" opacity="0.75" />
+      <path d="M16 31C17 42 22 45 26 45C30 45 35 42 36 31C33 35 29 36 26 36C23 36 19 35 16 31Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
+      <path d="M23 31C24 32 28 32 29 31C28 34 24 34 23 31Z" fill="#4E7D5B" />
+      {personalidad === "musico" && (
+        <g transform="translate(35 34)" fill="#d5a339" stroke="#785034" strokeWidth="0.7" strokeLinejoin="round">
+          <path d="M5 0V7.5A2.5 2.5 0 1 1 3.5 5.2V2L9 0.5V6.5A2.5 2.5 0 1 1 7.5 4.2V1.8Z" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 function formatearFecha(iso: string): string {
   try {
@@ -38,6 +86,9 @@ export default function HomePage() {
   const [paso, setPaso] = useState<PasoFlujo>("escribir");
   const [error, setError] = useState<string | null>(null);
   const [postalActual, setPostalActual] = useState<PostalRespuesta | null>(null);
+  const [mostrarSelector, setMostrarSelector] = useState(true);
+  const [personalidadSeleccionada, setPersonalidadSeleccionada] =
+    useState<Personalidad | null>(null);
 
   async function manejarEnvio(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -441,24 +492,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="flex h-14 w-14 items-center justify-center overflow-hidden" aria-label="Cara de Papa Noel" role="img">
-                    <svg
-                      width="52"
-                      height="52"
-                      viewBox="0 0 52 52"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <circle cx="26" cy="26" r="24" stroke="#1F4A33" strokeWidth="1.5" />
-                      <path d="M13 20C14 9 20 5 26 5C33 5 38 10 39 20H13Z" fill="#1F4A33" stroke="#1F4A33" strokeWidth="1.5" />
-                      <circle cx="39" cy="8" r="4" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
-                      <path d="M12 19C15 16 37 16 40 19V23C34 21 18 21 12 23V19Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
-                      <circle cx="26" cy="27" r="10" fill="#f3d2bd" stroke="#1F4A33" strokeWidth="1" />
-                      <circle cx="22" cy="25" r="1.2" fill="#1F4A33" />
-                      <circle cx="30" cy="25" r="1.2" fill="#1F4A33" />
-                      <circle cx="26" cy="29" r="2.2" fill="#4E7D5B" opacity="0.75" />
-                      <path d="M16 31C17 42 22 45 26 45C30 45 35 42 36 31C33 35 29 36 26 36C23 36 19 35 16 31Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
-                      <path d="M23 31C24 32 28 32 29 31C28 34 24 34 23 31Z" fill="#4E7D5B" />
-                    </svg>
+                    <SantaAvatar personalidad="tradicional" size={52} />
                   </div>
                 </div>
 
@@ -490,6 +524,66 @@ export default function HomePage() {
           </main>
         )}
       </div>
+
+      {mostrarSelector && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16202a]/75 px-4 py-5 backdrop-blur-sm">
+          <section
+            aria-labelledby="titulo-selector-personalidad"
+            aria-modal="true"
+            className="max-h-[calc(100dvh-2.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border-4 border-[#4E7D5B] bg-[#f3e4c8] px-5 py-6 text-[#3d2718] shadow-2xl sm:px-8 sm:py-8"
+            role="dialog"
+          >
+            <h2
+              id="titulo-selector-personalidad"
+              className="text-center font-serif-festive text-2xl font-bold leading-tight text-[#88000f] sm:text-3xl"
+            >
+              🚨 <strong>¡Alerta en el Polo Norte!</strong> Los elfos dicen que Papá
+              Noel está pasando por una &quot;crisis de identidad&quot;: un rato se cree
+              estrella de rock, al siguiente habla en código binario y a veces
+              vuelve a ser el viejito clásico de siempre. <strong>¿A qué versión
+              de Santa le mandas tu carta hoy?</strong>
+            </h2>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {PERSONALIDADES.map((personalidad) => {
+                const seleccionada = personalidadSeleccionada === personalidad.id;
+
+                return (
+                  <button
+                    key={personalidad.id}
+                    type="button"
+                    aria-pressed={seleccionada}
+                    onClick={() => setPersonalidadSeleccionada(personalidad.id)}
+                    className={`group flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4E7D5B]/35 ${
+                      seleccionada
+                        ? "border-[#88000f] bg-white shadow-lg"
+                        : "border-[#4E7D5B]/60 bg-white/65 hover:border-[#88000f] hover:bg-white"
+                    }`}
+                  >
+                    <SantaAvatar personalidad={personalidad.id} />
+                    <span className="font-serif-festive text-lg font-bold text-[#3d2718]">
+                      {personalidad.nombre}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                disabled={!personalidadSeleccionada}
+                onClick={() => setMostrarSelector(false)}
+                className="rounded-xl border-2 border-[#4E7D5B] bg-[#88000f] px-8 py-3 text-base font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#4E7D5B]/40 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {personalidadSeleccionada
+                  ? `Continuar con ${PERSONALIDADES.find((item) => item.id === personalidadSeleccionada)?.nombre}`
+                  : "Selecciona una personalidad"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
