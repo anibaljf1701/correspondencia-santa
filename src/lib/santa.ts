@@ -59,8 +59,7 @@ function getStore(): CartaRegistro[] {
 /**
  * Genera la respuesta de Papa Noel y guarda la carta en la lista en memoria del servidor.
  */
-export function guardarCarta(input: CartaInput): CartaRegistro {
-  const respuesta = generarRespuesta(input);
+export function guardarCarta(input: CartaInput, respuesta = generarRespuesta(input)): CartaRegistro {
   const registro: CartaRegistro = {
     id: randomUUID(),
     nombre: input.nombre,

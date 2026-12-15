@@ -5,11 +5,9 @@ import { FormEvent, useState } from "react";
 const MAX_CARTA_LENGTH = 500;
 const ANIMACION_DURACION_MS = 8000;
 
-interface CartaRegistro {
-  id: string;
+interface PostalRespuesta {
   nombre: string;
   ciudad: string;
-  carta: string;
   respuesta: string;
   creadaEn: string;
 }
@@ -39,7 +37,7 @@ export default function HomePage() {
   const [carta, setCarta] = useState("");
   const [paso, setPaso] = useState<PasoFlujo>("escribir");
   const [error, setError] = useState<string | null>(null);
-  const [postalActual, setPostalActual] = useState<CartaRegistro | null>(null);
+  const [postalActual, setPostalActual] = useState<PostalRespuesta | null>(null);
 
   async function manejarEnvio(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,11 +76,11 @@ export default function HomePage() {
       ]);
 
       const data = (await res.json()) as {
-        carta?: CartaRegistro;
+        respuesta?: string;
         error?: string;
       };
 
-      if (!res.ok || !data.carta) {
+      if (!res.ok || !data.respuesta) {
         setError(
           data.error ?? "No pudimos entregar tu carta al Polo Norte. Intenta de nuevo."
         );
@@ -90,7 +88,12 @@ export default function HomePage() {
         return;
       }
 
-      setPostalActual(data.carta);
+      setPostalActual({
+        nombre: nombreLimpio,
+        ciudad: ciudadLimpia,
+        respuesta: data.respuesta,
+        creadaEn: new Date().toISOString(),
+      });
       setCarta("");
       setPaso("respuesta");
     } catch {
