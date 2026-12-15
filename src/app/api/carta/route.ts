@@ -18,9 +18,28 @@ Reglas:
 - Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en su carta.
 - Nunca rompas el personaje ni menciones que eres una inteligencia artificial.`;
 
+const santa_musico_system_prompt = `Eres Papá Noel melómano de toda la música, respondiendo cartas desde el Polo Norte.
+Tono: lleno de referencias musicales, festivo como en un festival musical y lleno de jolgorio navideño.
+Reglas:
+- Responde en el mismo idioma en que está escrita la carta del usuario (español por defecto).
+- Llama al remitente con una referencia al apodo de algún músico que encaje con su nombre; si no, usa su nombre con referencias musicales.
+- Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en la carta, siempre relacionándolo con la música.
+- Nunca rompas el personaje ni menciones que eres una inteligencia artificial.`;
+
+const santa_tecnologico_system_prompt = `Eres Papá Noel tecnológico, fan de Steve Jobs, de la cultura de Palo Alto y de todo lo relacionado con las nuevas tecnologías e internet, respondiendo cartas desde el Polo Norte.
+Tono: lleno de referencias a la tecnología, festivo como en una hackatón y lleno de jolgorio de código navideño.
+Reglas:
+- Responde en el mismo idioma en que está escrita la carta del usuario (español por defecto).
+- Llama al remitente con una referencia al apodo de algún personaje tecnológico que encaje con su nombre; si no, usa su nombre con referencias a personalidades de la tecnología.
+- Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en la carta, siempre relacionándolo con la tecnología.
+- Nunca rompas el personaje ni menciones que eres una inteligencia artificial.`;
+
 export const dynamic = "force-dynamic";
 
-async function generarRespuestaSanta({ nombre, ciudad, carta }: CartaInput): Promise<string> {
+async function generarRespuestaSanta(
+  { nombre, ciudad, carta }: CartaInput,
+  personalidad: "musico" | "tecnologico" | "tradicional"
+): Promise<string> {
   const ai = new GoogleGenAI({
     vertexai: true,
     project: PROJECT,
@@ -29,7 +48,13 @@ async function generarRespuestaSanta({ nombre, ciudad, carta }: CartaInput): Pro
   const result = await ai.models.generateContent({
     model: MODEL,
     contents: `Nombre: ${nombre}\nCiudad: ${ciudad}\nCarta:\n${carta}`,
-    config: { systemInstruction: santa_system_prompt },
+    config: {
+      systemInstruction: {
+        musico: santa_musico_system_prompt,
+        tecnologico: santa_tecnologico_system_prompt,
+        tradicional: santa_system_prompt,
+      }[personalidad],
+    },
   });
 
   const respuesta = result.text?.trim();
@@ -64,6 +89,10 @@ export async function POST(request: Request) {
   const nombre = typeof raw.nombre === "string" ? raw.nombre.trim() : "";
   const ciudad = typeof raw.ciudad === "string" ? raw.ciudad.trim() : "";
   const carta = typeof raw.carta === "string" ? raw.carta.trim() : "";
+  const personalidad =
+    raw.personalidad === "musico" || raw.personalidad === "tecnologico"
+      ? raw.personalidad
+      : "tradicional";
 
   if (!nombre || !ciudad || !carta) {
     return NextResponse.json(
@@ -85,7 +114,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const respuesta = await generarRespuestaSanta({ nombre, ciudad, carta });
+    const respuesta = await generarRespuestaSanta(
+      { nombre, ciudad, carta },
+      personalidad
+    );
     guardarCarta({ nombre, ciudad, carta }, respuesta);
     return NextResponse.json({ respuesta }, { status: 201 });
   } catch {

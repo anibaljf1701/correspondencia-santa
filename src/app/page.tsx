@@ -121,6 +121,7 @@ export default function HomePage() {
             nombre: nombreLimpio,
             ciudad: ciudadLimpia,
             carta: cartaLimpia,
+            personalidad: personalidadSeleccionada ?? "tradicional",
           }),
         }),
         esperar(ANIMACION_DURACION_MS),
