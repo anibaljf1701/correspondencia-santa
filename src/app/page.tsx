@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 const MAX_CARTA_LENGTH = 500;
 const ANIMACION_DURACION_MS = 8000;
@@ -11,6 +11,7 @@ interface PostalRespuesta {
   ciudad: string;
   respuesta: string;
   creadaEn: string;
+  personalidad: Personalidad;
 }
 
 type PasoFlujo = "escribir" | "animacion" | "respuesta";
@@ -86,9 +87,18 @@ export default function HomePage() {
   const [paso, setPaso] = useState<PasoFlujo>("escribir");
   const [error, setError] = useState<string | null>(null);
   const [postalActual, setPostalActual] = useState<PostalRespuesta | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioCargando, setAudioCargando] = useState(false);
+  const [errorAudio, setErrorAudio] = useState<string | null>(null);
   const [mostrarSelector, setMostrarSelector] = useState(true);
   const [personalidadSeleccionada, setPersonalidadSeleccionada] =
     useState<Personalidad | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    };
+  }, [audioUrl]);
 
   async function manejarEnvio(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -145,7 +155,10 @@ export default function HomePage() {
         ciudad: ciudadLimpia,
         respuesta: data.respuesta,
         creadaEn: new Date().toISOString(),
+        personalidad: personalidadSeleccionada ?? "tradicional",
       });
+      setAudioUrl(null);
+      setErrorAudio(null);
       setCarta("");
       setPaso("respuesta");
     } catch {
@@ -156,9 +169,44 @@ export default function HomePage() {
     }
   }
 
+  async function generarAudioCarta() {
+    if (!postalActual || audioCargando) return;
+
+    setAudioCargando(true);
+    setErrorAudio(null);
+
+    try {
+      const response = await fetch("/api/audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: postalActual.respuesta,
+          personalidad: postalActual.personalidad,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json()) as { error?: string };
+        throw new Error(data.error ?? "No se pudo preparar el audio.");
+      }
+
+      setAudioUrl(URL.createObjectURL(await response.blob()));
+    } catch (audioError) {
+      setErrorAudio(
+        audioError instanceof Error
+          ? audioError.message
+          : "Ocurrió un problema al preparar la voz de Papa Noel."
+      );
+    } finally {
+      setAudioCargando(false);
+    }
+  }
+
   function volverAEscribir() {
     setError(null);
     setPostalActual(null);
+    setAudioUrl(null);
+    setErrorAudio(null);
     setPaso("escribir");
     setPersonalidadSeleccionada(null);
     setMostrarSelector(true);
@@ -503,6 +551,33 @@ export default function HomePage() {
                 <p className="font-letter text-lg leading-relaxed text-[#3d2718] sm:text-xl">
                   {postalActual.respuesta}
                 </p>
+
+                <div className="mt-6 border-t border-[#785034]/25 pt-5">
+                  {!audioUrl ? (
+                    <button
+                      type="button"
+                      onClick={generarAudioCarta}
+                      disabled={audioCargando}
+                      className="inline-flex items-center gap-2 rounded-xl border-2 border-[#4E7D5B] bg-[#88000f] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#6e000c] focus:outline-none focus:ring-4 focus:ring-[#4E7D5B]/40 disabled:cursor-wait disabled:opacity-70"
+                    >
+                      <span aria-hidden="true">{audioCargando ? "⏳" : "🔊"}</span>
+                      <span>{audioCargando ? "Preparando la voz..." : "Escuchar la carta"}</span>
+                    </button>
+                  ) : (
+                    <audio
+                      className="w-full"
+                      controls
+                      preload="metadata"
+                      src={audioUrl}
+                      aria-label="Audio de la respuesta de Papa Noel"
+                    />
+                  )}
+                  {errorAudio && (
+                    <p className="mt-2 text-sm font-medium text-[#88000f]" role="alert">
+                      {errorAudio}
+                    </p>
+                  )}
+                </div>
 
                 <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-[#785034]/35 pt-4">
                   <p className="text-xs font-medium text-[#785034]">
