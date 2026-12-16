@@ -7,11 +7,23 @@
 body {
   background-color: #2f4653;
   color: #3d2718;
-  font-family: var(--font-edu-vic), cursive;
+  font-family: var(--font-nunito-sans), sans-serif;
+  font-weight: 500;
 }
 
 .font-serif-festive {
-  font-family: var(--font-edu-vic), cursive;
+  font-family: var(--font-nunito-sans), sans-serif;
+}
+
+.font-heading {
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 500;
+}
+
+.font-letter {
+  font-family: var(--font-nunito-sans), sans-serif;
+  font-style: italic;
+  font-weight: 500;
 }
 
 .font-imperial-script {

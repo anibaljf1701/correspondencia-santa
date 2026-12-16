@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
-import { Edu_VIC_WA_NT_Hand, Imperial_Script } from "next/font/google";
+import { Fredoka, Imperial_Script, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 
-const eduVic = Edu_VIC_WA_NT_Hand({
-  weight: ["400", "500", "600", "700"],
+const fredoka = Fredoka({
+  weight: "500",
   subsets: ["latin"],
-  variable: "--font-edu-vic",
+  variable: "--font-fredoka",
+  display: "swap",
+});
+
+const nunitoSans = Nunito_Sans({
+  weight: "500",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-nunito-sans",
   display: "swap",
 });
 
@@ -30,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body
-        className={`${eduVic.variable} ${imperialScript.variable} min-h-screen antialiased selection:bg-[#88000f]/20 selection:text-[#3d2718]`}
+        className={`${fredoka.variable} ${nunitoSans.variable} ${imperialScript.variable} min-h-screen antialiased selection:bg-[#88000f]/20 selection:text-[#3d2718]`}
       >
         {children}
       </body>

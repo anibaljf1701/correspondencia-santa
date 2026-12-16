@@ -160,6 +160,9 @@ export default function HomePage() {
     setError(null);
     setPostalActual(null);
     setPaso("escribir");
+    setPersonalidadSeleccionada(null);
+    setMostrarSelector(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const caracteresRestantes = MAX_CARTA_LENGTH - carta.length;
@@ -175,7 +178,7 @@ export default function HomePage() {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
         {/* Encabezado */}
         <header className="mb-8 text-center">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-[#4E7D5B] bg-[#88000f] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-md">
+          <div className="font-heading mb-3 inline-flex items-center gap-2 rounded-full border-2 border-[#4E7D5B] bg-[#88000f] px-4 py-1.5 text-xs uppercase tracking-wider text-white shadow-md">
             <span className="text-[#c1d2cf]" aria-hidden="true">
               ❄
             </span>
@@ -184,9 +187,9 @@ export default function HomePage() {
               ❄
             </span>
           </div>
-          <h1 className="font-serif-festive text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-5xl">
+          <h1 className="font-heading text-3xl tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-5xl">
             La Correspondencia de{" "}
-            <span className="font-imperial-script text-4xl text-white sm:text-5xl lg:text-6xl">
+            <span className="text-white">
               Papa Noel
             </span>
           </h1>
@@ -201,13 +204,13 @@ export default function HomePage() {
           <main className="mx-auto w-full max-w-2xl">
             <section
               aria-labelledby="titulo-formulario"
-              className="rounded-2xl border-2 border-[#4E7D5B] bg-[#3d2718]/20 p-6 shadow-xl backdrop-blur-xs sm:p-8"
+              className="font-serif-festive rounded-2xl bg-[#3d2718]/20 p-6 shadow-xl backdrop-blur-xs sm:p-8"
             >
-              <div className="mb-6 flex items-center justify-between border-b border-[#4E7D5B] pb-4">
+              <div className="mb-6 flex items-center justify-between border-b border-white/35 pb-4">
                 <div>
                   <h2
                     id="titulo-formulario"
-                    className="font-serif-festive text-2xl font-bold text-[#fdfaf5]"
+                    className="font-serif-festive text-2xl font-medium text-[#fdfaf5]"
                   >
                     Escribe tu carta
                   </h2>
@@ -239,7 +242,7 @@ export default function HomePage() {
                   <div>
                     <label
                       htmlFor="nombre"
-                      className="mb-1.5 block text-sm font-bold text-[#fdfaf5]"
+                      className="mb-1.5 block text-sm font-medium text-[#fdfaf5]"
                     >
                       Tu nombre
                     </label>
@@ -255,14 +258,14 @@ export default function HomePage() {
                         if (error) setError(null);
                       }}
                       placeholder="Ej. Sofía"
-                      className="w-full rounded-xl border-2 border-[#4E7D5B] bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#4E7D5B]/75 shadow-xs focus:border-[#1F4A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E7D5B]/40"
+                      className="font-letter w-full rounded-xl border-2 border-white/70 bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#785034]/75 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/25"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="ciudad"
-                      className="mb-1.5 block text-sm font-bold text-[#fdfaf5]"
+                      className="mb-1.5 block text-sm font-medium text-[#fdfaf5]"
                     >
                       Tu ciudad
                     </label>
@@ -278,7 +281,7 @@ export default function HomePage() {
                         if (error) setError(null);
                       }}
                       placeholder="Ej. Santiago"
-                      className="w-full rounded-xl border-2 border-[#4E7D5B] bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#4E7D5B]/75 shadow-xs focus:border-[#1F4A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E7D5B]/40"
+                      className="font-letter w-full rounded-xl border-2 border-white/70 bg-[#fbf6ee]/95 px-4 py-2.5 text-base text-[#3d2718] placeholder:text-[#785034]/75 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/25"
                     />
                   </div>
                 </div>
@@ -287,9 +290,9 @@ export default function HomePage() {
                   <div className="mb-1.5 flex items-center justify-between">
                     <label
                       htmlFor="carta"
-                      className="block text-sm font-bold text-[#fdfaf5]"
+                      className="block text-sm font-medium text-[#fdfaf5]"
                     >
-                      Tu carta para <span className="font-imperial-script text-lg">Papa Noel</span>
+                      Tu carta para Papa Noel
                     </label>
                     <span
                       className={`text-xs font-bold ${
@@ -313,7 +316,7 @@ export default function HomePage() {
                       if (error) setError(null);
                     }}
                     placeholder="Querido Papa Noel, este año quiero contarte..."
-                    className="w-full resize-y rounded-xl border-2 border-[#4E7D5B] bg-[#fbf6ee]/95 px-4 py-3 text-base leading-relaxed text-[#3d2718] placeholder:text-[#4E7D5B]/75 shadow-xs focus:border-[#1F4A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E7D5B]/40"
+                    className="font-letter w-full resize-y rounded-xl border-2 border-white/70 bg-[#fbf6ee]/95 px-4 py-3 text-base leading-relaxed text-[#3d2718] placeholder:text-[#785034]/75 shadow-xs focus:border-[#88000f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#88000f]/25"
                   />
                 </div>
 
@@ -457,12 +460,12 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="fixed bottom-5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-2xl border-2 border-[#4E7D5B] bg-[#3d2718]/60 px-6 py-4 text-center text-white shadow-xl backdrop-blur-md">
+            <div className="fixed bottom-5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-2xl bg-[#3d2718]/60 px-6 py-4 text-center text-white shadow-xl backdrop-blur-md">
               <p className="text-xl font-bold text-white">
                 Los elfos entregaron tu carta...
               </p>
               <p className="mt-1 text-sm text-white">
-                <span className="font-imperial-script text-xl">Papa Noel</span> ya está repartiendo las cartas.
+                Papa Noel ya está repartiendo las cartas.
               </p>
             </div>
           </main>
@@ -497,7 +500,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <p className="font-serif-festive text-lg leading-relaxed text-[#3d2718] sm:text-xl">
+                <p className="font-letter text-lg leading-relaxed text-[#3d2718] sm:text-xl">
                   {postalActual.respuesta}
                 </p>
 
@@ -505,9 +508,10 @@ export default function HomePage() {
                   <p className="text-xs font-medium text-[#785034]">
                     Matasellos del Polo Norte • {formatearFecha(postalActual.creadaEn)}
                   </p>
-                  <p className="font-serif-festive text-xl font-bold italic text-[#88000f]">
-                    Con cariño, <span className="font-imperial-script text-3xl">Papa Noel</span>
-                  </p>
+                  <div className="flex flex-col items-end text-right text-[#88000f]">
+                    <p className="font-letter text-sm">Con cariño,</p>
+                    <p className="font-imperial-script -rotate-6 text-4xl leading-none">Papa Noel</p>
+                  </div>
                 </div>
               </div>
             </article>
@@ -531,7 +535,7 @@ export default function HomePage() {
           <section
             aria-labelledby="titulo-selector-personalidad"
             aria-modal="true"
-            className="max-h-[calc(100dvh-2.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border-4 border-[#4E7D5B] bg-[#f3e4c8] px-5 py-6 text-[#3d2718] shadow-2xl sm:px-8 sm:py-8"
+            className="max-h-[calc(100dvh-2.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#785034]/45 bg-[#f3e4c8] px-5 py-6 text-[#3d2718] shadow-2xl sm:px-8 sm:py-8"
             role="dialog"
           >
             <h2
@@ -555,10 +559,10 @@ export default function HomePage() {
                     type="button"
                     aria-pressed={seleccionada}
                     onClick={() => setPersonalidadSeleccionada(personalidad.id)}
-                    className={`group flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4E7D5B]/35 ${
+                    className={`group flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#88000f]/25 ${
                       seleccionada
                         ? "border-[#88000f] bg-white shadow-lg"
-                        : "border-[#4E7D5B]/60 bg-white/65 hover:border-[#88000f] hover:bg-white"
+                        : "border-[#785034]/35 bg-white/65 hover:border-[#88000f] hover:bg-white"
                     }`}
                   >
                     <SantaAvatar personalidad={personalidad.id} />
