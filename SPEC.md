@@ -2,11 +2,12 @@
 
 ## 1. Objetivo
 
-**La Correspondencia de Papa Noel** es una aplicación web navideña donde una persona escribe una carta a Papa Noel y la entrega al Polo Norte. El proyecto presenta un flujo visual de tres pasos:
+**La Correspondencia de Papa Noel** es una aplicación web navideña donde una persona escribe una carta a Papa Noel y la entrega al Polo Norte. El proyecto presenta un selector de personalidad previo y un flujo visual de tres pasos:
 
-1. **Escritura:** el usuario completa su nombre, ciudad y carta.
-2. **Entrega animada:** mientras se procesa la solicitud, Papa Noel cruza la pantalla en un trineo SVG mejorado.
-3. **Respuesta:** se muestra una carta antigua tipo papiro con la respuesta generada por Papa Noel.
+1. **Elección de personalidad:** el usuario selecciona una de cuatro tarjetas ilustradas.
+2. **Escritura:** el usuario completa su nombre, ciudad y carta.
+3. **Entrega animada:** mientras se procesa la solicitud, Papa Noel cruza la pantalla en un trineo SVG mejorado.
+4. **Respuesta:** se muestra una carta antigua tipo papiro con la respuesta generada por Papa Noel y la opción de escucharla.
 
 La aplicación está basada en Next.js y preparada para ejecutarse como contenedor independiente en Google Cloud Run.
 
@@ -19,9 +20,12 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 - **UI:** React 19.x.
 - **Estilos:** Tailwind CSS 4.x mediante `@tailwindcss/postcss`, más CSS global personalizado.
 - **Animación:** SVG original mejorado con movimientos y destellos realizados en CSS.
-- **Backend:** Route Handlers de Next.js en `src/app/api/carta/route.ts`.
-- **Tipografía general:** Edu VIC WA NT Hand cargada con `next/font/google`.
-- **Tipografía decorativa:** Imperial Script cargada con `next/font/google`.
+- **Backend:** Route Handlers de Next.js en `src/app/api/carta/route.ts` y `src/app/api/audio/route.ts`.
+- **Respuestas:** Gemini en Vertex AI mediante `@google/genai`.
+- **Síntesis de voz:** Gemini-TTS mediante `@google-cloud/text-to-speech`.
+- **Tipografía de títulos:** Fredoka 500 cargada con `next/font/google`.
+- **Tipografía de interfaz y cartas:** Nunito Sans 500; campos y texto de carta en cursiva.
+- **Tipografía de firma:** Imperial Script, reservada exclusivamente para `Papa Noel` en la firma.
 - **Despliegue:** Next.js `output: "standalone"`, Docker multi-etapa con Node 20 Alpine y puerto 8080.
 - **Datos:** almacenamiento temporal en memoria dentro del proceso del servidor.
 
@@ -50,12 +54,15 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 ### Tipografía
 
-- Edu VIC WA NT Hand es la fuente general de la interfaz y se carga como `--font-edu-vic` desde `src/app/layout.tsx`.
-- Las palabras decorativas **Papa Noel** utilizan Imperial Script mediante `.font-imperial-script`.
+- Fredoka 500 se usa en el título principal y en la insignia `Oficina Postal del Polo Norte`.
+- Nunito Sans 500 se usa en la interfaz; inputs, textarea y cuerpo de la carta usan Nunito Sans 500 italic.
+- Imperial Script se usa únicamente en la firma `Papa Noel` de la postal.
 
 ### Elementos ilustrados
 
 - La insignia superior `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
+- Los cuatro selectores iniciales son tarjetas con los pósteres de fútbol, música y danza, dibujos animados y Santa tradicional.
+- El borde verde se conserva en la insignia superior y los botones rojos; campos y paneles del formulario no tienen bordes verdes.
 - El sobre del formulario es verde (`#4E7D5B` y `#1F4A33`) sin fondo rojo ni borde circular.
 - El sello del papiro muestra la cara verde de Papa Noel, con gorro verde y sin fondo rojo.
 - La entrega animada utiliza el trineo SVG mejorado, dos renos con cuernos ramificados, cartas arrojadas, nieve, estrellas y nariz luminosa de Rodolfo.
@@ -73,8 +80,9 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 ### Paso 1 — Escritura
 
+- Antes del formulario se muestra un selector modal con cuatro tarjetas: `futbol`, `musico`, `dibujos` y `tradicional`. Es obligatorio escoger una para continuar.
 - El encabezado muestra `Oficina Postal del Polo Norte` sobre fondo rojo y `La Correspondencia de Papa Noel`.
-- El formulario está centrado en un recuadro semitransparente con borde claro y efecto de desenfoque.
+- El formulario está centrado en un recuadro semitransparente sin borde verde y con efecto de desenfoque.
 - Campos obligatorios:
   - **Tu nombre:** máximo 80 caracteres.
   - **Tu ciudad:** máximo 80 caracteres.
@@ -82,7 +90,7 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 - El campo de carta muestra un contador `cantidad / 500` en tiempo real.
 - La validación impide enviar campos vacíos o cartas que excedan 500 caracteres.
 - El envío muestra `Enviar carta al Polo Norte`.
-- El recuadro general del formulario, su separador y los campos nombre, ciudad y carta usan bordes verdes `#4E7D5B`.
+- Los campos usan borde claro y foco rojo; el botón principal conserva el borde verde.
 
 ### Paso 2 — Animación mejorada de entrega
 
@@ -104,20 +112,31 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 ### Paso 3 — Respuesta de Papa Noel
 
 - Cuando finalizan la petición y la animación, se muestra la respuesta generada.
-- La postal contiene nombre y ciudad del destinatario, respuesta prediseñada, fecha/hora localizada y retrato circular de Papa Noel.
+- La postal contiene nombre y ciudad del destinatario, respuesta generada por Gemini, fecha/hora localizada y retrato circular de Papa Noel.
 - El cuerpo de la carta se limpia al mostrar la respuesta; nombre y ciudad permanecen disponibles.
-- `Escribir otra carta` vuelve al formulario y elimina la postal actual.
+- `Escribir otra carta` elimina la postal y vuelve al selector inicial; la personalidad se limpia, mientras nombre y ciudad se conservan.
+- La postal incluye `Escuchar la carta`. La síntesis se solicita solo al pulsar el botón y ofrece controles nativos de reproducción.
+- Las cuatro personalidades comparten la misma voz masculina Gemini-TTS: Charon en `es-US`, con un prompt de voz mayor, afectuosa y pausada. La selección afecta el texto de respuesta, no la narración.
 - Los errores HTTP o de conexión regresan al formulario y muestran una alerta roja.
 
 ### Endpoints
 
 #### `POST /api/carta`
 
-- Recibe `nombre`, `ciudad` y `carta` como JSON.
+- Recibe `nombre`, `ciudad`, `carta` y `personalidad` como JSON. `personalidad` acepta `futbol`, `musico`, `dibujos` o `tradicional`; si se omite o no coincide, se usa `tradicional`.
 - Elimina espacios al inicio y al final de los tres valores.
 - Valida campos obligatorios y el límite de 500 caracteres.
-- Devuelve `201` con `{ carta: CartaRegistro }` al guardar correctamente.
+- Genera la respuesta con Gemini en Vertex AI usando un prompt específico para la personalidad elegida.
+- Devuelve `201` con `{ respuesta: string }` y guarda la carta en memoria.
 - Devuelve `400` con `{ error }` ante datos o JSON inválidos.
+- Devuelve `502` si falla la generación de la respuesta.
+
+#### `POST /api/audio`
+
+- Recibe `{ text, personalidad }` como JSON; valida las cuatro personalidades y hasta 4000 caracteres.
+- Genera un MP3 bajo demanda con `gemini-2.5-flash-tts`, voz masculina `Charon` y locale `es-US`.
+- Usa el mismo prompt de estilo de abuelo pausado y acento rioplatense suave para cualquier personalidad.
+- Devuelve audio binario con `Content-Type: audio/mpeg`, `400` para entrada inválida y `502` si falla la síntesis.
 
 #### `GET /api/carta`
 
@@ -143,7 +162,7 @@ interface CartaRegistro {
 - `id`: UUID generado con `crypto.randomUUID()`.
 - `nombre` y `ciudad`: datos enviados por el usuario.
 - `carta`: texto original recortado con `trim()`.
-- `respuesta`: texto generado por una plantilla de `src/lib/santa.ts`.
+- `respuesta`: texto generado por Gemini en Vertex AI.
 - `creadaEn`: fecha ISO generada al guardar.
 
 Las referencias internas a `santa`, como nombres de archivos o variables técnicas, no modifican el nombre público de la aplicación.
@@ -152,13 +171,7 @@ Las referencias internas a `santa`, como nombres de archivos o variables técnic
 
 ## 6. Respuestas de Papa Noel
 
-`generarRespuesta({ nombre, ciudad, carta })` selecciona una de cinco plantillas cálidas en español usando las longitudes de nombre, ciudad y carta:
-
-```ts
-const semilla = (nombre.length + ciudad.length + carta.length) % 5;
-```
-
-Las plantillas personalizan nombre y ciudad y pueden mencionar el taller de los elfos, Rodolfo, el trineo o la magia navideña.
+La respuesta escrita se genera con `gemini-3.8-flash` en Vertex AI. Cada personalidad tiene su propio prompt infantil: tradicional, música y danza, fútbol o dibujos animados. Todos los prompts prohíben prometer que Santa llevará, entregará o regalará lo pedido; puede reconocer el deseo sin confirmar que el niño lo recibirá.
 
 ---
 
@@ -173,9 +186,14 @@ correspondencia-santa/
 ├── postcss.config.mjs
 ├── tsconfig.json
 ├── public/
-│   └── bg-winter.gif
+│   ├── bg-winter.gif
+│   ├── papa-noel-dibujos.jpg
+│   ├── papa-noel-futbol.jpg
+│   ├── papa-noel-musica.jpg
+│   └── papa-noel-tradicional.jpg
 └── src/
     ├── app/
+    │   ├── api/audio/route.ts
     │   ├── api/carta/route.ts
     │   ├── globals.css
     │   ├── layout.tsx
@@ -200,14 +218,17 @@ Las cartas se conservan en `globalThis.__cartasRecientes`:
 
 ## 9. Cómo correr en local
 
-Requisitos: Node.js 20+ y npm.
+Requisitos: Node.js 20+, npm y acceso a Google Cloud mediante ADC.
 
 ```bash
 npm install
+gcloud auth application-default login
 npm run dev
 ```
 
 Abrir `http://localhost:3000`.
+
+Habilitar Vertex AI y Cloud Text-to-Speech. La identidad local necesita `roles/aiplatform.user` para generar respuestas y audio.
 
 Otros comandos:
 
@@ -236,29 +257,32 @@ gcloud run deploy correspondencia-santa \
   --allow-unauthenticated
 ```
 
+La cuenta de servicio de Cloud Run necesita `roles/aiplatform.user`; habilita Vertex AI y Cloud Text-to-Speech en el proyecto. El endpoint de audio utiliza Gemini-TTS a través de Cloud Text-to-Speech.
+
 ---
 
 ## 11. Decisiones tomadas
 
-- **Tipografía general:** Edu VIC WA NT Hand se usa en toda la interfaz.
-- **Tipografía decorativa:** Imperial Script se reserva para los nombres de Papa Noel.
+- **Tipografía:** Fredoka 500 para títulos, Nunito Sans 500 para interfaz y cartas, e Imperial Script únicamente para la firma.
 - **Nombre público:** la aplicación usa `Papa Noel` en títulos, metadatos, formularios y respuestas visuales.
 - **Fondo GIF con velo:** mantiene legibles el formulario y los encabezados.
 - **Insignia roja:** `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
 - **Sobre verde sobre rojo:** combina `#88000f`, `#4E7D5B` y `#1F4A33`.
 - **Retrato sin texto:** el sello de la postal representa la cara de Papa Noel sin incluir su nombre dentro del círculo.
+- **Selector de personalidad:** cuatro tarjetas ilustradas anteceden al formulario; al volver a escribir se vuelve a elegir Santa.
+- **Voz de la postal:** Gemini-TTS genera audio bajo demanda con la misma voz masculina estilo abuelo para todas las personalidades.
+- **Promesas de regalos:** los prompts permiten reconocer deseos, pero prohíben asegurar que Santa los llevará o entregará.
 - **Animación SVG mejorada:** no usa GIF externo y permite movimiento independiente de trineo, renos, cartas y destellos.
-- **Flujo de tres estados:** reemplaza diseños anteriores de paneles.
+- **Flujo de tres estados:** escritura, entrega animada y respuesta, precedidos por el selector de personalidad.
 - **Animación sincronizada:** la petición y una espera mínima de 8 segundos se completan en paralelo.
 - **Postal como papiro:** usa una carta antigua con retrato de Papa Noel.
-- **Respuestas deterministas:** no se usa IA todavía.
+- **Respuestas personalizadas:** Gemini en Vertex AI genera el texto según personalidad.
 - **Validación duplicada:** cliente y servidor verifican campos vacíos y el límite de 500 caracteres.
 
 ---
 
 ## 12. Pendientes
 
-- Conectar una IA real para generar respuestas más personales.
 - Reemplazar el almacenamiento en memoria por Firestore, PostgreSQL, Redis u otra persistencia compartida.
 - Añadir una interfaz visible para las cartas recientes.
 - Incorporar rate limiting y moderación de contenido.
@@ -268,7 +292,7 @@ gcloud run deploy correspondencia-santa \
 
 ## 13. Prueba visual de colores
 
-- El título principal, el nombre Papa Noel y el subtítulo principal usan color blanco para conservar contraste sobre el fondo de invierno.
-- Los mensajes de los elfos usan texto blanco sobre un fondo con degradado vertical rojo-verde.
+- El título principal y el subtítulo usan color blanco para conservar contraste sobre el fondo de invierno.
+- Los mensajes de los elfos usan texto blanco sobre un fondo oscuro semitransparente.
 - La insignia `Oficina Postal del Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.
 - El botón `Enviar carta al Polo Norte` usa fondo rojo sólido `#88000f`, borde verde `#4E7D5B` y texto blanco.

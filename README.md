@@ -9,7 +9,7 @@ Aplicación navideña construida con Next.js donde los usuarios escriben una car
 - Selector de personalidad de Papa Noel: futbolista, música y danza, dibujos animados o tradicional.
 - Animación de trineo, renos y reparto de cartas durante ocho segundos.
 - Respuesta personalizada de Papa Noel presentada como papiro.
-- Reproducción opcional de la respuesta con Cloud Text-to-Speech y voz ajustada a la personalidad elegida.
+- Reproducción opcional de la respuesta con Gemini-TTS; todas las personalidades comparten la misma voz masculina de abuelo.
 - Al escribir otra carta, vuelve a abrirse el selector para elegir una personalidad; el nombre y la ciudad se conservan.
 - Respuestas generadas con Gemini en Vertex AI usando el SDK `@google/genai`.
 - Diseño adaptado a dispositivos móviles y escritorio.
@@ -43,9 +43,9 @@ npm run dev
 
 Abrir `http://localhost:3000`.
 
-Las llamadas a Google Cloud usan Application Default Credentials (ADC). La cuenta autenticada debe tener los roles `roles/aiplatform.user` y `roles/cloudtexttospeech.user` en el proyecto configurado. También deben estar habilitadas las APIs de Vertex AI y Cloud Text-to-Speech y la facturación del proyecto. No se necesitan credenciales en el navegador.
+Las llamadas a Google Cloud usan Application Default Credentials (ADC). La cuenta autenticada debe tener `roles/aiplatform.user` en el proyecto configurado. Deben estar habilitadas las APIs de Vertex AI y Cloud Text-to-Speech y la facturación del proyecto. No se necesitan credenciales en el navegador.
 
-La integración está configurada en el servidor con el proyecto `gen-lang-client-0300311683`, la ubicación `global` y el modelo `gemini-3.8-flash`.
+Las respuestas escritas usan `gemini-3.8-flash`. La voz usa `gemini-2.5-flash-tts`, voz masculina `Charon` en `es-US` y un prompt fijo para una narración de abuelo afectuosa, grave y pausada. El acento rioplatense se solicita como estilo y puede variar en el resultado.
 
 ## Comandos disponibles
 
@@ -81,7 +81,7 @@ Genera la respuesta con Gemini en Vertex AI y devuelve `201`:
 }
 ```
 
-Los datos inválidos devuelven `400` con `{ "error": "..." }`. Si Vertex AI no está disponible o falla la autenticación, devuelve `502`.
+Los datos inválidos devuelven `400` con `{ "error": "..." }`. Si Gemini no está disponible o falla la autenticación, devuelve `502`. Los prompts son infantiles y prohíben prometer que Santa llevará o entregará los regalos solicitados.
 
 ### Generar la voz de una carta
 
@@ -94,7 +94,7 @@ Los datos inválidos devuelven `400` con `{ "error": "..." }`. Si Vertex AI no e
 }
 ```
 
-La respuesta correcta es binaria con tipo `audio/mpeg`. Se limita el texto a 4000 caracteres. Gemini-TTS usa la misma voz masculina `Charon` para las cuatro personalidades, con instrucciones de estilo para una voz de abuelo de cadencia pausada y acento rioplatense suave. Cada solicitud de síntesis puede generar cargos de Cloud Text-to-Speech.
+La respuesta correcta es binaria con tipo `audio/mpeg`. Se limita el texto a 4000 caracteres. La selección de personalidad cambia la respuesta escrita, pero no la voz ni su cadencia. Cada solicitud de síntesis puede generar cargos de Cloud Text-to-Speech.
 
 ### Consultar cartas recientes
 
@@ -113,7 +113,7 @@ docker run -p 8080:8080 correspondencia-santa
 
 La aplicación escucha en `0.0.0.0:8080`.
 
-En Cloud Run, la cuenta de servicio de ejecución necesita los roles `roles/aiplatform.user` y `roles/cloudtexttospeech.user` en el proyecto indicado arriba. Las APIs de Vertex AI y Cloud Text-to-Speech deben estar habilitadas. No configures credenciales de usuario dentro de la imagen.
+En Cloud Run, la cuenta de servicio de ejecución necesita `roles/aiplatform.user` en el proyecto indicado arriba. Las APIs de Vertex AI y Cloud Text-to-Speech deben estar habilitadas. No configures credenciales de usuario dentro de la imagen.
 
 ## Documentación
 
