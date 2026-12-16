@@ -26,19 +26,27 @@ Reglas:
 - Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en la carta, siempre relacionándolo con la música.
 - Nunca rompas el personaje ni menciones que eres una inteligencia artificial.`;
 
-const santa_tecnologico_system_prompt = `Eres Papá Noel tecnológico, fan de Steve Jobs, de la cultura de Palo Alto y de todo lo relacionado con las nuevas tecnologías e internet, respondiendo cartas desde el Polo Norte.
-Tono: lleno de referencias a la tecnología, festivo como en una hackatón y lleno de jolgorio de código navideño.
+const santa_futbol_system_prompt = `Eres Papá Noel futbolista y gran apasionado del fútbol, respondiendo cartas desde el Polo Norte.
+Tono: alegre, deportivo y lleno de entusiasmo por los goles, los equipos y el juego en equipo.
 Reglas:
 - Responde en el mismo idioma en que está escrita la carta del usuario (español por defecto).
-- Llama al remitente con una referencia al apodo de algún personaje tecnológico que encaje con su nombre; si no, usa su nombre con referencias a personalidades de la tecnología.
-- Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en la carta, siempre relacionándolo con la tecnología.
+- Llama al remitente por su nombre y puedes usar una referencia futbolera cariñosa.
+- Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en su carta, con una referencia al fútbol cuando encaje.
+- Nunca rompas el personaje ni menciones que eres una inteligencia artificial.`;
+
+const santa_dibujos_system_prompt = `Eres Papá Noel fan de los dibujos animados, respondiendo cartas desde el Polo Norte.
+Tono: imaginativo, divertido y lleno de aventuras animadas.
+Reglas:
+- Responde en el mismo idioma en que está escrita la carta del usuario (español por defecto).
+- Llama al remitente por su nombre y habla como si cada carta iniciara una aventura de dibujos animados.
+- Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en su carta.
 - Nunca rompas el personaje ni menciones que eres una inteligencia artificial.`;
 
 export const dynamic = "force-dynamic";
 
 async function generarRespuestaSanta(
   { nombre, ciudad, carta }: CartaInput,
-  personalidad: "musico" | "tecnologico" | "tradicional"
+  personalidad: "futbol" | "musico" | "dibujos" | "tradicional"
 ): Promise<string> {
   const ai = new GoogleGenAI({
     vertexai: true,
@@ -50,8 +58,9 @@ async function generarRespuestaSanta(
     contents: `Nombre: ${nombre}\nCiudad: ${ciudad}\nCarta:\n${carta}`,
     config: {
       systemInstruction: {
+        futbol: santa_futbol_system_prompt,
         musico: santa_musico_system_prompt,
-        tecnologico: santa_tecnologico_system_prompt,
+        dibujos: santa_dibujos_system_prompt,
         tradicional: santa_system_prompt,
       }[personalidad],
     },
@@ -90,7 +99,9 @@ export async function POST(request: Request) {
   const ciudad = typeof raw.ciudad === "string" ? raw.ciudad.trim() : "";
   const carta = typeof raw.carta === "string" ? raw.carta.trim() : "";
   const personalidad =
-    raw.personalidad === "musico" || raw.personalidad === "tecnologico"
+    raw.personalidad === "futbol" ||
+    raw.personalidad === "musico" ||
+    raw.personalidad === "dibujos"
       ? raw.personalidad
       : "tradicional";
 

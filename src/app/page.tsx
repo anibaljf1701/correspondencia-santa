@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useState } from "react";
 
 const MAX_CARTA_LENGTH = 500;
@@ -13,21 +14,32 @@ interface PostalRespuesta {
 }
 
 type PasoFlujo = "escribir" | "animacion" | "respuesta";
-type Personalidad = "musico" | "tecnologico" | "tradicional";
+type Personalidad = "futbol" | "musico" | "dibujos" | "tradicional";
 
-const PERSONALIDADES: { id: Personalidad; nombre: string }[] = [
-  { id: "musico", nombre: "Papa Noel Músico" },
-  { id: "tecnologico", nombre: "Papa Noel Tecnológico" },
-  { id: "tradicional", nombre: "Papa Noel Tradicional" },
+const PERSONALIDADES: { id: Personalidad; nombre: string; imagen: string }[] = [
+  {
+    id: "futbol",
+    nombre: "Papá Noel Futbolista",
+    imagen: "/papa-noel-futbol.jpg",
+  },
+  {
+    id: "musico",
+    nombre: "Papá Noel de la Música y Danza",
+    imagen: "/papa-noel-musica.jpg",
+  },
+  {
+    id: "dibujos",
+    nombre: "Papá Noel Fan de los Dibujitos",
+    imagen: "/papa-noel-dibujos.jpg",
+  },
+  {
+    id: "tradicional",
+    nombre: "Papá Noel Tradicional",
+    imagen: "/papa-noel-tradicional.jpg",
+  },
 ];
 
-function SantaAvatar({
-  personalidad,
-  size = 72,
-}: {
-  personalidad: Personalidad;
-  size?: number;
-}) {
+function SantaAvatar({ size = 72 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -43,21 +55,9 @@ function SantaAvatar({
       <circle cx="26" cy="27" r="10" fill="#f3d2bd" stroke="#1F4A33" strokeWidth="1" />
       <circle cx="22" cy="25" r="1.2" fill="#1F4A33" />
       <circle cx="30" cy="25" r="1.2" fill="#1F4A33" />
-      {personalidad === "tecnologico" && (
-        <g stroke="#4E7D5B" strokeWidth="1.3">
-          <circle cx="22" cy="25" r="3.2" />
-          <circle cx="30" cy="25" r="3.2" />
-          <path d="M25.2 25H26.8M18.8 24L16.5 23M33.2 24L35.5 23" />
-        </g>
-      )}
       <circle cx="26" cy="29" r="2.2" fill="#4E7D5B" opacity="0.75" />
       <path d="M16 31C17 42 22 45 26 45C30 45 35 42 36 31C33 35 29 36 26 36C23 36 19 35 16 31Z" fill="#fdfaf5" stroke="#1F4A33" strokeWidth="1" />
       <path d="M23 31C24 32 28 32 29 31C28 34 24 34 23 31Z" fill="#4E7D5B" />
-      {personalidad === "musico" && (
-        <g transform="translate(35 34)" fill="#d5a339" stroke="#785034" strokeWidth="0.7" strokeLinejoin="round">
-          <path d="M5 0V7.5A2.5 2.5 0 1 1 3.5 5.2V2L9 0.5V6.5A2.5 2.5 0 1 1 7.5 4.2V1.8Z" />
-        </g>
-      )}
     </svg>
   );
 }
@@ -496,7 +496,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="flex h-14 w-14 items-center justify-center overflow-hidden" aria-label="Cara de Papa Noel" role="img">
-                    <SantaAvatar personalidad="tradicional" size={52} />
+                    <SantaAvatar size={52} />
                   </div>
                 </div>
 
@@ -535,21 +535,29 @@ export default function HomePage() {
           <section
             aria-labelledby="titulo-selector-personalidad"
             aria-modal="true"
-            className="max-h-[calc(100dvh-2.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#785034]/45 bg-[#f3e4c8] px-5 py-6 text-[#3d2718] shadow-2xl sm:px-8 sm:py-8"
+            className="max-h-[calc(100dvh-2.5rem)] w-full max-w-5xl overflow-y-auto rounded-2xl border-2 border-[#785034]/45 bg-[#f3e4c8] px-4 py-5 text-[#3d2718] shadow-2xl sm:px-8 sm:py-7"
             role="dialog"
           >
             <h2
               id="titulo-selector-personalidad"
-              className="text-center font-serif-festive text-2xl font-bold leading-tight text-[#88000f] sm:text-3xl"
+              className="text-center font-serif-festive text-xl font-bold leading-tight text-[#88000f] sm:text-2xl"
             >
-              🚨 <strong>¡Alerta en el Polo Norte!</strong> Los elfos dicen que Papá
-              Noel está pasando por una &quot;crisis de identidad&quot;: un rato se cree
-              estrella de rock, al siguiente habla en código binario y a veces
-              vuelve a ser el viejito clásico de siempre. <strong>¿A qué versión
-              de Santa le mandas tu carta hoy?</strong>
+              <span className="block">
+                🚨 <strong>¡Alerta en el Polo Norte!</strong> 🚨
+              </span>
+              <span className="mx-auto mt-3 block max-w-3xl text-base font-medium leading-relaxed text-[#3d2718] sm:text-lg">
+                Los elfos dicen que Papá Noel apretó un botón raro en su taller:
+                un rato se cree una estrella de fútbol ⚽, al siguiente no para
+                de cantar y bailar 🎶, después se la pasa hablando de dibujitos
+                animados 📺 y a veces vuelve a ser el Papá Noel clásico de
+                siempre 🎅.
+                <strong className="mt-2 block">
+                  ¿Con qué versión de Papá Noel quieres hablar hoy?
+                </strong>
+              </span>
             </h2>
 
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               {PERSONALIDADES.map((personalidad) => {
                 const seleccionada = personalidadSeleccionada === personalidad.id;
 
@@ -558,17 +566,26 @@ export default function HomePage() {
                     key={personalidad.id}
                     type="button"
                     aria-pressed={seleccionada}
+                    aria-label={`${personalidad.nombre}${seleccionada ? ", seleccionada" : ""}`}
                     onClick={() => setPersonalidadSeleccionada(personalidad.id)}
-                    className={`group flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#88000f]/25 ${
+                    className={`group relative aspect-[3/4] overflow-hidden rounded-xl border-4 bg-white shadow-md transition duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#88000f]/35 ${
                       seleccionada
-                        ? "border-[#88000f] bg-white shadow-lg"
-                        : "border-[#785034]/35 bg-white/65 hover:border-[#88000f] hover:bg-white"
+                        ? "scale-[1.02] border-[#88000f] shadow-xl"
+                        : "border-transparent"
                     }`}
                   >
-                    <SantaAvatar personalidad={personalidad.id} />
-                    <span className="font-serif-festive text-lg font-bold text-[#3d2718]">
-                      {personalidad.nombre}
-                    </span>
+                    <Image
+                      src={personalidad.imagen}
+                      alt={personalidad.nombre}
+                      fill
+                      sizes="(max-width: 639px) 44vw, (max-width: 1023px) 22vw, 220px"
+                      className="object-cover"
+                    />
+                    {seleccionada && (
+                      <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#88000f] text-lg font-bold text-white shadow-lg" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
                   </button>
                 );
               })}
