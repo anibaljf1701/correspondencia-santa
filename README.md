@@ -6,8 +6,10 @@ Aplicación navideña construida con Next.js donde los usuarios escriben una car
 
 - Formulario con nombre, ciudad y carta.
 - Validación de campos y límite de 500 caracteres.
+- Selector de personalidad de Papa Noel: músico, tecnológico o tradicional.
 - Animación de trineo, renos y reparto de cartas durante ocho segundos.
 - Respuesta personalizada de Papa Noel presentada como papiro.
+- Al escribir otra carta, vuelve a abrirse el selector para elegir una personalidad; el nombre y la ciudad se conservan.
 - Respuestas generadas con Gemini en Vertex AI usando el SDK `@google/genai`.
 - Diseño adaptado a dispositivos móviles y escritorio.
 - API integrada con Next.js App Router.
@@ -20,8 +22,8 @@ Aplicación navideña construida con Next.js donde los usuarios escriben una car
 - TypeScript
 - `@google/genai` con Vertex AI
 - Tailwind CSS 4
-- Edu VIC WA NT Hand
-- Imperial Script
+- Fredoka para los títulos y el rótulo de la oficina.
+- Nunito Sans para la interfaz y las cartas; Imperial Script se usa únicamente en la firma de Papa Noel.
 - Docker y Google Cloud Run
 
 ## Ejecutar en local
@@ -62,9 +64,12 @@ npx tsc --noEmit
 {
   "nombre": "Sofía",
   "ciudad": "Santiago",
-  "carta": "Querido Papa Noel..."
+  "carta": "Querido Papa Noel...",
+  "personalidad": "tradicional"
 }
 ```
+
+`personalidad` acepta `musico`, `tecnologico` o `tradicional`. Si se omite o el valor no es válido, se usa `tradicional`.
 
 Genera la respuesta con Gemini en Vertex AI y devuelve `201`:
 
