@@ -3,4 +3,10 @@ node_modules/
 .git/
 .env*
 npm-debug.log*
+firestore-debug.log*
 .DS_Store
+.codex
+.codex/
+.codex/**
+**/.codex
+**/.codex/**
