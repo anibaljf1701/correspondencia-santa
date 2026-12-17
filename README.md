@@ -102,6 +102,8 @@ La respuesta correcta es binaria con tipo `audio/mpeg`. Se limita el texto a 400
 
 No existe un endpoint público `GET /api/carta`. Las cartas contienen datos personales y solo pueden consultarse desde el backend o mediante una futura interfaz administrativa autenticada.
 
+Las cartas se conservan durante siete días completos desde la finalización del día de envío. Firestore TTL elimina los documentos vencidos mediante el campo `expiraEn`; el borrado puede producirse con cierto retraso posterior al vencimiento.
+
 ## Despliegue con Docker
 
 ```bash

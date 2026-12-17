@@ -4,10 +4,10 @@ import { randomUUID } from "crypto";
 import {
   FieldValue,
   Firestore,
+  Timestamp,
   type CollectionReference,
   type DocumentData,
   type QueryDocumentSnapshot,
-  type Timestamp,
 } from "@google-cloud/firestore";
 
 import type { CartaInput } from "@/lib/santa";
@@ -36,6 +36,7 @@ export interface CartaRegistro {
   respuesta: string;
   personalidad: Personalidad;
   creadaEn: string;
+  expiraEn: string;
 }
 
 export interface CartaDocumento {
@@ -46,9 +47,11 @@ export interface CartaDocumento {
   respuesta: string;
   personalidad: Personalidad;
   creadaEn: Timestamp;
+  expiraEn: Timestamp;
 }
 
 const MAX_CARTAS_RECIENTES = 50;
+const DIAS_RETENCION = 7;
 
 export function obtenerFirestore(): Firestore {
   validarEntornoFirestore();
@@ -86,6 +89,7 @@ export async function guardarCarta(
 ): Promise<CartaRegistro> {
   const id = randomUUID();
   const referencia = obtenerColeccionCartas().doc(id);
+  const expiraEn = calcularExpiracion();
   const resultado = await referencia.create({
     id,
     nombre: input.nombre,
@@ -94,6 +98,7 @@ export async function guardarCarta(
     respuesta,
     personalidad,
     creadaEn: FieldValue.serverTimestamp(),
+    expiraEn,
   });
 
   return {
@@ -104,6 +109,7 @@ export async function guardarCarta(
     respuesta,
     personalidad,
     creadaEn: resultado.writeTime.toDate().toISOString(),
+    expiraEn: expiraEn.toDate().toISOString(),
   };
 }
 
@@ -140,7 +146,8 @@ function normalizarCartaDocumento(
     !esTexto(datos.carta) ||
     !esTexto(datos.respuesta) ||
     !esPersonalidad(datos.personalidad) ||
-    !esTimestamp(datos.creadaEn)
+    !esTimestamp(datos.creadaEn) ||
+    !esTimestamp(datos.expiraEn)
   ) {
     console.warn("Se ignoró un documento de carta incompatible", {
       documentoId: documento.id,
@@ -156,6 +163,7 @@ function normalizarCartaDocumento(
     respuesta: datos.respuesta,
     personalidad: datos.personalidad,
     creadaEn: datos.creadaEn.toDate().toISOString(),
+    expiraEn: datos.expiraEn.toDate().toISOString(),
   };
 }
 
@@ -184,4 +192,11 @@ function esTimestamp(valor: unknown): valor is Timestamp {
     "toDate" in valor &&
     typeof valor.toDate === "function"
   );
+}
+
+function calcularExpiracion(): Timestamp {
+  const fecha = new Date();
+  fecha.setUTCHours(0, 0, 0, 0);
+  fecha.setUTCDate(fecha.getUTCDate() + DIAS_RETENCION + 1);
+  return Timestamp.fromDate(fecha);
 }

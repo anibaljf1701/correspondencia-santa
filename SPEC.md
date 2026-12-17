@@ -159,6 +159,7 @@ interface CartaRegistro {
   respuesta: string;
   personalidad: "futbol" | "musico" | "dibujos" | "tradicional";
   creadaEn: string;
+  expiraEn: string;
 }
 ```
 
@@ -168,6 +169,7 @@ interface CartaRegistro {
 - `respuesta`: texto generado por Gemini en Vertex AI.
 - `personalidad`: variante seleccionada por el usuario.
 - `creadaEn`: timestamp ISO normalizado desde Firestore; el documento utiliza `FieldValue.serverTimestamp()`.
+- `expiraEn`: timestamp ISO de expiración; se calcula desde el final del día de envío y conserva la carta durante siete días completos.
 
 Las referencias internas a `santa`, como nombres de archivos o variables técnicas, no modifican el nombre público de la aplicación.
 
@@ -217,13 +219,9 @@ Las cartas se guardan en la base de datos `(default)` de Cloud Firestore, colecc
 - Autenticación: Application Default Credentials; sin claves JSON en el repositorio ni la imagen.
 - Escrituras: documento `cartas/{id}` creado con `create` para evitar sobrescrituras.
 - Fecha: `FieldValue.serverTimestamp()`.
-- Consultas internas: ordenadas por `creadaEn` descendente y limitadas a 50 resultados.
-- El orden por `creadaEn` utiliza el índice simple de campo de Firestore.
-- Un filtro adicional, por ejemplo por `personalidad`, puede requerir un índice compuesto.
-- Los índices no se crean dentro de solicitudes HTTP.
-- No se realizan consultas de cartas sin límite.
-- El endpoint público de lectura está deshabilitado para proteger los datos personales.
-- Las pruebas deben usar `FIRESTORE_EMULATOR_HOST`; no se permite configurarlo en producción ni ejecutar pruebas contra la base real.
+- Retención: siete días completos desde la finalización del día de envío.
+- Expiración: campo `expiraEn`, configurado como TTL para el collection group `cartas`.
+- El borrado TTL no es inmediato y la carta puede permanecer brevemente disponible después del vencimiento.
 
 ---
 
