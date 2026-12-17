@@ -125,11 +125,13 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 
 - Recibe `nombre`, `ciudad`, `carta` y `personalidad` como JSON. `personalidad` acepta `futbol`, `musico`, `dibujos` o `tradicional`; si se omite o no coincide, se usa `tradicional`.
 - Elimina espacios al inicio y al final de los tres valores.
-- Valida campos obligatorios y el límite de 500 caracteres.
+- Valida campos obligatorios, 80 caracteres como máximo para `nombre` y `ciudad`, y 500 para `carta`.
 - Genera la respuesta con Gemini en Vertex AI usando un prompt específico para la personalidad elegida.
-- Devuelve `201` con `{ respuesta: string }` y guarda la carta en memoria.
+- Devuelve `201` con `{ respuesta: string }` solamente después de confirmar la escritura en Firestore.
+- No devuelve el documento completo ni datos personales adicionales al navegador.
 - Devuelve `400` con `{ error }` ante datos o JSON inválidos.
 - Devuelve `502` si falla la generación de la respuesta.
+- Devuelve `503` si Firestore no está disponible temporalmente y `500` ante otros errores inesperados de escritura.
 
 #### `POST /api/audio`
 
@@ -138,11 +140,11 @@ La aplicación está basada en Next.js y preparada para ejecutarse como contened
 - Usa el mismo prompt de estilo de abuelo pausado y acento rioplatense suave para cualquier personalidad.
 - Devuelve audio binario con `Content-Type: audio/mpeg`, `400` para entrada inválida y `502` si falla la síntesis.
 
-#### `GET /api/carta`
+#### Consulta de cartas
 
-- Devuelve `{ cartas: CartaRegistro[] }`.
-- Las cartas están ordenadas de la más nueva a la más antigua.
-- El frontend actual no consulta este endpoint ni muestra cartas recientes.
+- No existe un handler público `GET /api/carta` porque las cartas contienen información personal.
+- Las consultas recientes permanecen disponibles únicamente en la capa interna del servidor y están limitadas a un máximo de 50 resultados.
+- Una futura interfaz administrativa deberá implementar autenticación y autorización antes de exponer cartas.
 
 ---
 
@@ -155,6 +157,7 @@ interface CartaRegistro {
   ciudad: string;
   carta: string;
   respuesta: string;
+  personalidad: "futbol" | "musico" | "dibujos" | "tradicional";
   creadaEn: string;
 }
 ```
@@ -163,7 +166,8 @@ interface CartaRegistro {
 - `nombre` y `ciudad`: datos enviados por el usuario.
 - `carta`: texto original recortado con `trim()`.
 - `respuesta`: texto generado por Gemini en Vertex AI.
-- `creadaEn`: fecha ISO generada al guardar.
+- `personalidad`: variante seleccionada por el usuario.
+- `creadaEn`: timestamp ISO normalizado desde Firestore; el documento utiliza `FieldValue.serverTimestamp()`.
 
 Las referencias internas a `santa`, como nombres de archivos o variables técnicas, no modifican el nombre público de la aplicación.
 
@@ -199,6 +203,7 @@ correspondencia-santa/
     │   ├── layout.tsx
     │   └── page.tsx
     └── lib/
+        ├── firestore.ts
         └── santa.ts
 ```
 
@@ -206,13 +211,19 @@ correspondencia-santa/
 
 ## 8. Almacenamiento
 
-Las cartas se conservan en `globalThis.__cartasRecientes`:
+Las cartas se guardan en la base de datos `(default)` de Cloud Firestore, colección `cartas`.
 
-- Máximo de 50 registros.
-- Se añaden al inicio con `unshift()`.
-- Los datos persisten durante la ejecución y evitan reinicios accidentales por HMR.
-- Se pierden al reiniciar el servidor o cambiar de instancia.
-- Cloud Run no garantiza compartir datos entre réplicas.
+- Ubicación: `us-central1`, igual que Cloud Run.
+- Autenticación: Application Default Credentials; sin claves JSON en el repositorio ni la imagen.
+- Escrituras: documento `cartas/{id}` creado con `create` para evitar sobrescrituras.
+- Fecha: `FieldValue.serverTimestamp()`.
+- Consultas internas: ordenadas por `creadaEn` descendente y limitadas a 50 resultados.
+- El orden por `creadaEn` utiliza el índice simple de campo de Firestore.
+- Un filtro adicional, por ejemplo por `personalidad`, puede requerir un índice compuesto.
+- Los índices no se crean dentro de solicitudes HTTP.
+- No se realizan consultas de cartas sin límite.
+- El endpoint público de lectura está deshabilitado para proteger los datos personales.
+- Las pruebas deben usar `FIRESTORE_EMULATOR_HOST`; no se permite configurarlo en producción ni ejecutar pruebas contra la base real.
 
 ---
 
@@ -257,7 +268,7 @@ gcloud run deploy correspondencia-santa \
   --allow-unauthenticated
 ```
 
-La cuenta de servicio de Cloud Run necesita `roles/aiplatform.user`; habilita Vertex AI y Cloud Text-to-Speech en el proyecto. El endpoint de audio utiliza Gemini-TTS a través de Cloud Text-to-Speech.
+La cuenta de servicio de Cloud Run necesita `roles/aiplatform.user` y `roles/datastore.user`; habilita Vertex AI, Cloud Text-to-Speech y Cloud Firestore en el proyecto. No se configuran claves JSON ni `FIRESTORE_EMULATOR_HOST` en Cloud Run. El endpoint de audio utiliza Gemini-TTS a través de Cloud Text-to-Speech.
 
 ---
 
@@ -283,7 +294,6 @@ La cuenta de servicio de Cloud Run necesita `roles/aiplatform.user`; habilita Ve
 
 ## 12. Pendientes
 
-- Reemplazar el almacenamiento en memoria por Firestore, PostgreSQL, Redis u otra persistencia compartida.
 - Añadir una interfaz visible para las cartas recientes.
 - Incorporar rate limiting y moderación de contenido.
 - Añadir pruebas unitarias para `generarRespuesta` y pruebas de integración para los endpoints.

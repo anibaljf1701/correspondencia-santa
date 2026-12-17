@@ -51,6 +51,8 @@ export interface CartaDocumento {
 const MAX_CARTAS_RECIENTES = 50;
 
 export function obtenerFirestore(): Firestore {
+  validarEntornoFirestore();
+
   if (!globalForFirestore.__firestore) {
     globalForFirestore.__firestore = new Firestore({
       projectId: FIRESTORE_CONFIG.projectId,
@@ -59,6 +61,18 @@ export function obtenerFirestore(): Firestore {
   }
 
   return globalForFirestore.__firestore;
+}
+
+function validarEntornoFirestore(): void {
+  const usandoEmulador = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+
+  if (process.env.NODE_ENV === "production" && usandoEmulador) {
+    throw new Error("FIRESTORE_EMULATOR_HOST no está permitido en producción.");
+  }
+
+  if (process.env.NODE_ENV === "test" && !usandoEmulador) {
+    throw new Error("Las pruebas de Firestore requieren FIRESTORE_EMULATOR_HOST.");
+  }
 }
 
 export function obtenerColeccionCartas(): CollectionReference<DocumentData> {

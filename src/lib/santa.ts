@@ -3,6 +3,8 @@ import "server-only";
 export { guardarCarta, obtenerCartasRecientes } from "@/lib/firestore";
 export type { CartaRegistro, Personalidad } from "@/lib/firestore";
 
+export const MAX_NOMBRE_LENGTH = 80;
+export const MAX_CIUDAD_LENGTH = 80;
 export const MAX_CARTA_LENGTH = 500;
 
 export interface CartaInput {

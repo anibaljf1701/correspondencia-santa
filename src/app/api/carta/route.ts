@@ -2,8 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import {
   MAX_CARTA_LENGTH,
+  MAX_CIUDAD_LENGTH,
+  MAX_NOMBRE_LENGTH,
   guardarCarta,
-  obtenerCartasRecientes,
   type CartaInput,
   type Personalidad,
 } from "@/lib/santa";
@@ -76,11 +77,6 @@ async function generarRespuestaSanta(
   return respuesta;
 }
 
-export async function GET() {
-  const cartas = await obtenerCartasRecientes();
-  return NextResponse.json({ cartas }, { status: 200 });
-}
-
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -120,6 +116,20 @@ export async function POST(request: Request) {
     );
   }
 
+  if (nombre.length > MAX_NOMBRE_LENGTH) {
+    return NextResponse.json(
+      { error: `Tu nombre no puede superar los ${MAX_NOMBRE_LENGTH} caracteres.` },
+      { status: 400 }
+    );
+  }
+
+  if (ciudad.length > MAX_CIUDAD_LENGTH) {
+    return NextResponse.json(
+      { error: `Tu ciudad no puede superar los ${MAX_CIUDAD_LENGTH} caracteres.` },
+      { status: 400 }
+    );
+  }
+
   if (carta.length > MAX_CARTA_LENGTH) {
     return NextResponse.json(
       {
@@ -129,17 +139,60 @@ export async function POST(request: Request) {
     );
   }
 
+  let respuesta: string;
   try {
-    const respuesta = await generarRespuestaSanta(
+    respuesta = await generarRespuestaSanta(
       { nombre, ciudad, carta },
       personalidad
     );
-    await guardarCarta({ nombre, ciudad, carta }, respuesta, personalidad);
-    return NextResponse.json({ respuesta }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("No se pudo generar la respuesta con Gemini", {
+      code: obtenerCodigoError(error),
+    });
     return NextResponse.json(
-      { error: "No pudimos preparar tu respuesta desde el Polo Norte. Intenta de nuevo." },
+      {
+        error:
+          "No pudimos preparar tu respuesta desde el Polo Norte. Intenta de nuevo.",
+      },
       { status: 502 }
     );
   }
+
+  try {
+    await guardarCarta({ nombre, ciudad, carta }, respuesta, personalidad);
+  } catch (error) {
+    const firestoreNoDisponible = esErrorTemporalFirestore(error);
+    console.error("No se pudo guardar la carta en Firestore", {
+      code: obtenerCodigoError(error),
+      temporal: firestoreNoDisponible,
+    });
+    return NextResponse.json(
+      {
+        error: firestoreNoDisponible
+          ? "El archivo del Polo Norte no está disponible temporalmente. Intenta de nuevo."
+          : "No pudimos archivar tu carta en el Polo Norte. Intenta de nuevo.",
+      },
+      { status: firestoreNoDisponible ? 503 : 500 }
+    );
+  }
+
+  return NextResponse.json({ respuesta }, { status: 201 });
+}
+
+function obtenerCodigoError(error: unknown): number | undefined {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "number"
+  ) {
+    return error.code;
+  }
+
+  return undefined;
+}
+
+function esErrorTemporalFirestore(error: unknown): boolean {
+  const codigo = obtenerCodigoError(error);
+  return codigo === 4 || codigo === 8 || codigo === 10 || codigo === 14;
 }

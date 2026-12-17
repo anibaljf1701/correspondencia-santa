@@ -43,7 +43,9 @@ npm run dev
 
 Abrir `http://localhost:3000`.
 
-Las llamadas a Google Cloud usan Application Default Credentials (ADC). La cuenta autenticada debe tener `roles/aiplatform.user` en el proyecto configurado. Deben estar habilitadas las APIs de Vertex AI y Cloud Text-to-Speech y la facturación del proyecto. No se necesitan credenciales en el navegador.
+Las llamadas a Google Cloud usan Application Default Credentials (ADC). La cuenta autenticada debe tener `roles/aiplatform.user` y `roles/datastore.user` en el proyecto configurado. Deben estar habilitadas las APIs de Vertex AI, Cloud Text-to-Speech y Cloud Firestore, además de la facturación del proyecto. No se necesitan credenciales en el navegador.
+
+Para pruebas de Firestore se debe ejecutar el emulador y definir `FIRESTORE_EMULATOR_HOST`. La aplicación impide ejecutar `NODE_ENV=test` contra la base real y rechaza el host del emulador cuando `NODE_ENV=production`.
 
 Las respuestas escritas usan `gemini-3.8-flash`. La voz usa `gemini-2.5-flash-tts`, voz masculina `Charon` en `es-US` y un prompt fijo para una narración de abuelo afectuosa, grave y pausada. El acento rioplatense se solicita como estilo y puede variar en el resultado.
 
@@ -81,7 +83,7 @@ Genera la respuesta con Gemini en Vertex AI y devuelve `201`:
 }
 ```
 
-Los datos inválidos devuelven `400` con `{ "error": "..." }`. Si Gemini no está disponible o falla la autenticación, devuelve `502`. Los prompts son infantiles y prohíben prometer que Santa llevará o entregará los regalos solicitados.
+Los datos inválidos devuelven `400` con `{ "error": "..." }`. Los errores de Gemini devuelven `502`; la indisponibilidad temporal de Firestore devuelve `503` y otros errores inesperados de escritura pueden devolver `500`. La carta se confirma solamente después de persistirse en Firestore. Los prompts son infantiles y prohíben prometer que Santa llevará o entregará los regalos solicitados.
 
 ### Generar la voz de una carta
 
@@ -98,11 +100,7 @@ La respuesta correcta es binaria con tipo `audio/mpeg`. Se limita el texto a 400
 
 ### Consultar cartas recientes
 
-`GET /api/carta`
-
-Devuelve `{ "cartas": [...] }` con las cartas almacenadas en memoria, ordenadas desde la más reciente. Cada registro incluye nombre, ciudad, carta, respuesta y fecha de creación.
-
-> Las cartas se almacenan temporalmente en memoria. Se pierden al reiniciar el servidor o cambiar de instancia.
+No existe un endpoint público `GET /api/carta`. Las cartas contienen datos personales y solo pueden consultarse desde el backend o mediante una futura interfaz administrativa autenticada.
 
 ## Despliegue con Docker
 
@@ -113,7 +111,7 @@ docker run -p 8080:8080 correspondencia-santa
 
 La aplicación escucha en `0.0.0.0:8080`.
 
-En Cloud Run, la cuenta de servicio de ejecución necesita `roles/aiplatform.user` en el proyecto indicado arriba. Las APIs de Vertex AI y Cloud Text-to-Speech deben estar habilitadas. No configures credenciales de usuario dentro de la imagen.
+En Cloud Run, la cuenta de servicio de ejecución necesita `roles/aiplatform.user` y `roles/datastore.user` en el proyecto indicado arriba. Las APIs de Vertex AI, Cloud Text-to-Speech y Cloud Firestore deben estar habilitadas. No configures credenciales de usuario, claves JSON ni `FIRESTORE_EMULATOR_HOST` dentro de la imagen.
 
 ## Documentación
 
