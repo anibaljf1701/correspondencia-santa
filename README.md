@@ -56,7 +56,10 @@ npm run dev
 npm run build
 npm run start
 npx tsc --noEmit
+npm run test:firestore
 ```
+
+Cada solicitud registra un identificador operativo, resultado de escritura, tiempo total, tiempo de Firestore, código de error, base y región. Los registros no incluyen nombre, ciudad, carta, respuesta, tokens ni credenciales.
 
 ## API
 

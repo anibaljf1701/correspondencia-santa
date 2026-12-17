@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import {
@@ -12,6 +13,9 @@ import {
 const MODEL = "gemini-3.8-flash";
 const PROJECT = "gen-lang-client-0300311683";
 const LOCATION = "global";
+const FIRESTORE_REGION = "us-central1";
+const FIRESTORE_DATABASE = process.env.FIRESTORE_DATABASE ?? "(default)";
+
 const santa_system_prompt = `Eres Santa Claus respondiendo cartas desde el Polo Norte a niños. Mantén un lenguaje acorde para que te entiendan.
 Tono: cálido, mágico, cercano y lleno de espíritu navideño.
 Reglas:
@@ -78,6 +82,8 @@ async function generarRespuestaSanta(
 }
 
 export async function POST(request: Request) {
+  const operacionId = randomUUID();
+  const inicioOperacion = performance.now();
   let body: unknown;
   try {
     body = await request.json();
@@ -146,9 +152,16 @@ export async function POST(request: Request) {
       personalidad
     );
   } catch (error) {
-    console.error("No se pudo generar la respuesta con Gemini", {
-      code: obtenerCodigoError(error),
-    });
+    console.error(JSON.stringify({
+      severity: "ERROR",
+      event: "gemini_response_failed",
+      operacionId,
+      codigoError: obtenerCodigoError(error),
+      respuestaMs: Math.round(performance.now() - inicioOperacion),
+      resultadoEscritura: "no_intentada",
+      firestoreDatabase: FIRESTORE_DATABASE,
+      firestoreRegion: FIRESTORE_REGION,
+    }));
     return NextResponse.json(
       {
         error:
@@ -159,13 +172,31 @@ export async function POST(request: Request) {
   }
 
   try {
+    const inicioFirestore = performance.now();
     await guardarCarta({ nombre, ciudad, carta }, respuesta, personalidad);
+    console.info(JSON.stringify({
+      severity: "INFO",
+      event: "firestore_write_succeeded",
+      operacionId,
+      resultadoEscritura: "exito",
+      firestoreMs: Math.round(performance.now() - inicioFirestore),
+      respuestaMs: Math.round(performance.now() - inicioOperacion),
+      firestoreDatabase: FIRESTORE_DATABASE,
+      firestoreRegion: FIRESTORE_REGION,
+    }));
   } catch (error) {
     const firestoreNoDisponible = esErrorTemporalFirestore(error);
-    console.error("No se pudo guardar la carta en Firestore", {
-      code: obtenerCodigoError(error),
+    console.error(JSON.stringify({
+      severity: "ERROR",
+      event: "firestore_write_failed",
+      operacionId,
+      codigoError: obtenerCodigoError(error),
+      resultadoEscritura: "error",
+      respuestaMs: Math.round(performance.now() - inicioOperacion),
       temporal: firestoreNoDisponible,
-    });
+      firestoreDatabase: FIRESTORE_DATABASE,
+      firestoreRegion: FIRESTORE_REGION,
+    }));
     return NextResponse.json(
       {
         error: firestoreNoDisponible

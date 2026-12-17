@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:firestore": "firebase emulators:exec --project demo-correspondencia-santa --only firestore \"env NODE_ENV=test GOOGLE_CLOUD_PROJECT=demo-correspondencia-santa node --conditions=react-server --import tsx --test tests/firestore.emulator.test.ts\""
   },
   "dependencies": {
     "@google-cloud/firestore": "^8.7.1",
@@ -21,7 +22,10 @@
     "@types/node": "^20.17.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "firebase-tools": "^13.35.1",
+    "server-only": "^0.0.1",
     "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.2"
   }
 }

@@ -295,6 +295,10 @@ La cuenta de servicio de Cloud Run necesita `roles/aiplatform.user` y `roles/dat
 - Añadir una interfaz visible para las cartas recientes.
 - Incorporar rate limiting y moderación de contenido.
 - Añadir pruebas unitarias para `generarRespuesta` y pruebas de integración para los endpoints.
+- Cloud Logging recibe eventos estructurados con ID de operación, resultado, duración, código de error, base y región, sin datos personales.
+- La métrica de logs `firestore_carta_write_failed` monitoriza eventos de escritura fallida.
+- `npm run test:firestore` ejecuta las pruebas con el emulador y un proyecto `demo-*` aislado.
+- La cuenta de servicio de Cloud Run utiliza `roles/datastore.user`; no utiliza `roles/editor` ni `roles/owner`.
 
 ---
 
