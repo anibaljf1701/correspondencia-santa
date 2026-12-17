@@ -1,18 +1,14 @@
-import { randomUUID } from "crypto";
+import "server-only";
+
+export { guardarCarta, obtenerCartasRecientes } from "@/lib/firestore";
+export type { CartaRegistro, Personalidad } from "@/lib/firestore";
 
 export const MAX_CARTA_LENGTH = 500;
-const MAX_STORED_LETTERS = 50;
 
 export interface CartaInput {
   nombre: string;
   ciudad: string;
   carta: string;
-}
-
-export interface CartaRegistro extends CartaInput {
-  id: string;
-  respuesta: string;
-  creadaEn: string;
 }
 
 type PlantillaRespuesta = (datos: CartaInput) => string;
@@ -43,44 +39,4 @@ export function generarRespuesta({ nombre, ciudad, carta }: CartaInput): string 
   const indice = Math.abs(semilla);
   const plantilla = PLANTILLAS_RESPUESTA[indice] ?? PLANTILLAS_RESPUESTA[0];
   return plantilla({ nombre, ciudad, carta });
-}
-
-const globalForSanta = globalThis as unknown as {
-  __cartasRecientes?: CartaRegistro[];
-};
-
-function getStore(): CartaRegistro[] {
-  if (!globalForSanta.__cartasRecientes) {
-    globalForSanta.__cartasRecientes = [];
-  }
-  return globalForSanta.__cartasRecientes;
-}
-
-/**
- * Genera la respuesta de Papa Noel y guarda la carta en la lista en memoria del servidor.
- */
-export function guardarCarta(input: CartaInput, respuesta = generarRespuesta(input)): CartaRegistro {
-  const registro: CartaRegistro = {
-    id: randomUUID(),
-    nombre: input.nombre,
-    ciudad: input.ciudad,
-    carta: input.carta,
-    respuesta,
-    creadaEn: new Date().toISOString(),
-  };
-
-  const store = getStore();
-  store.unshift(registro);
-  if (store.length > MAX_STORED_LETTERS) {
-    store.length = MAX_STORED_LETTERS;
-  }
-
-  return registro;
-}
-
-/**
- * Devuelve las cartas recientes almacenadas en memoria, de la más nueva a la más antigua.
- */
-export function obtenerCartasRecientes(): CartaRegistro[] {
-  return [...getStore()];
 }

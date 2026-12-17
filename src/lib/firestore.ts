@@ -1,6 +1,16 @@
 import "server-only";
 
-import { Firestore, type Timestamp } from "@google-cloud/firestore";
+import { randomUUID } from "crypto";
+import {
+  FieldValue,
+  Firestore,
+  type CollectionReference,
+  type DocumentData,
+  type QueryDocumentSnapshot,
+  type Timestamp,
+} from "@google-cloud/firestore";
+
+import type { CartaInput } from "@/lib/santa";
 
 const DEFAULT_PROJECT_ID = "gen-lang-client-0300311683";
 const DEFAULT_DATABASE_ID = "(default)";
@@ -38,6 +48,8 @@ export interface CartaDocumento {
   creadaEn: Timestamp;
 }
 
+const MAX_CARTAS_RECIENTES = 50;
+
 export function obtenerFirestore(): Firestore {
   if (!globalForFirestore.__firestore) {
     globalForFirestore.__firestore = new Firestore({
@@ -47,4 +59,115 @@ export function obtenerFirestore(): Firestore {
   }
 
   return globalForFirestore.__firestore;
+}
+
+export function obtenerColeccionCartas(): CollectionReference<DocumentData> {
+  return obtenerFirestore().collection(FIRESTORE_CONFIG.cartasCollection);
+}
+
+export async function guardarCarta(
+  input: CartaInput,
+  respuesta: string,
+  personalidad: Personalidad
+): Promise<CartaRegistro> {
+  const id = randomUUID();
+  const referencia = obtenerColeccionCartas().doc(id);
+  const resultado = await referencia.create({
+    id,
+    nombre: input.nombre,
+    ciudad: input.ciudad,
+    carta: input.carta,
+    respuesta,
+    personalidad,
+    creadaEn: FieldValue.serverTimestamp(),
+  });
+
+  return {
+    id,
+    nombre: input.nombre,
+    ciudad: input.ciudad,
+    carta: input.carta,
+    respuesta,
+    personalidad,
+    creadaEn: resultado.writeTime.toDate().toISOString(),
+  };
+}
+
+export async function obtenerCartasRecientes(
+  limite = MAX_CARTAS_RECIENTES
+): Promise<CartaRegistro[]> {
+  const limiteSeguro = normalizarLimite(limite);
+  const snapshot = await obtenerColeccionCartas()
+    .orderBy("creadaEn", "desc")
+    .limit(limiteSeguro)
+    .get();
+
+  const cartas: CartaRegistro[] = [];
+
+  for (const documento of snapshot.docs) {
+    const carta = normalizarCartaDocumento(documento);
+    if (carta) {
+      cartas.push(carta);
+    }
+  }
+
+  return cartas;
+}
+
+function normalizarCartaDocumento(
+  documento: QueryDocumentSnapshot<DocumentData>
+): CartaRegistro | null {
+  const datos = documento.data();
+
+  if (
+    datos.id !== documento.id ||
+    !esTexto(datos.nombre) ||
+    !esTexto(datos.ciudad) ||
+    !esTexto(datos.carta) ||
+    !esTexto(datos.respuesta) ||
+    !esPersonalidad(datos.personalidad) ||
+    !esTimestamp(datos.creadaEn)
+  ) {
+    console.warn("Se ignoró un documento de carta incompatible", {
+      documentoId: documento.id,
+    });
+    return null;
+  }
+
+  return {
+    id: documento.id,
+    nombre: datos.nombre,
+    ciudad: datos.ciudad,
+    carta: datos.carta,
+    respuesta: datos.respuesta,
+    personalidad: datos.personalidad,
+    creadaEn: datos.creadaEn.toDate().toISOString(),
+  };
+}
+
+function normalizarLimite(limite: number): number {
+  if (!Number.isFinite(limite)) return MAX_CARTAS_RECIENTES;
+  return Math.min(MAX_CARTAS_RECIENTES, Math.max(1, Math.trunc(limite)));
+}
+
+function esTexto(valor: unknown): valor is string {
+  return typeof valor === "string";
+}
+
+function esPersonalidad(valor: unknown): valor is Personalidad {
+  return (
+    valor === "futbol" ||
+    valor === "musico" ||
+    valor === "dibujos" ||
+    valor === "tradicional"
+  );
+}
+
+function esTimestamp(valor: unknown): valor is Timestamp {
+  return (
+    typeof valor === "object" &&
+    valor !== null &&
+    "toDate" in valor &&
+    typeof valor.toDate === "function"
+  );
 }

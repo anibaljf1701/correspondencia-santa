@@ -5,6 +5,7 @@ import {
   guardarCarta,
   obtenerCartasRecientes,
   type CartaInput,
+  type Personalidad,
 } from "@/lib/santa";
 
 const MODEL = "gemini-3.8-flash";
@@ -50,7 +51,7 @@ export const dynamic = "force-dynamic";
 
 async function generarRespuestaSanta(
   { nombre, ciudad, carta }: CartaInput,
-  personalidad: "futbol" | "musico" | "dibujos" | "tradicional"
+  personalidad: Personalidad
 ): Promise<string> {
   const ai = new GoogleGenAI({
     vertexai: true,
@@ -76,7 +77,7 @@ async function generarRespuestaSanta(
 }
 
 export async function GET() {
-  const cartas = obtenerCartasRecientes();
+  const cartas = await obtenerCartasRecientes();
   return NextResponse.json({ cartas }, { status: 200 });
 }
 
@@ -133,7 +134,7 @@ export async function POST(request: Request) {
       { nombre, ciudad, carta },
       personalidad
     );
-    guardarCarta({ nombre, ciudad, carta }, respuesta);
+    await guardarCarta({ nombre, ciudad, carta }, respuesta, personalidad);
     return NextResponse.json({ respuesta }, { status: 201 });
   } catch {
     return NextResponse.json(
